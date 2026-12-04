@@ -1,10 +1,39 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import {createObserveModule} from '@nestjs/observe'
+import { Connection } from 'mongoose';
+
+
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+
 import { ProdutosModule } from './produtos/produtos.module.js';
+import { PedidosModule } from './pedidos/pedidos/pedidos.module.js';
+import { UsuariosModule } from './usuarios/usuarios/usuarios.module.js';
+
+export const {ObserveModule, ObserveInstrument } = createObserveModule();
+
 
 @Module({
-  imports: [ProdutosModule],
+  imports: [
+    ConfigModule.forRoot({isGlobal: true}),
+  MongooseModule.forRootAsync({
+    imports: [ConfigModule],
+    inject: [ConfigService],
+    useFactory: (config: ConfigService) => ({
+    uri:config.get<string>('DATABASE_URL'),
+        onConnectionCreate: (connection: Connection) => {
+          connection.on('connected', () => {
+            console.log('Banco de dados conectado com sucesso!');
+          });
+      },
+    })
+  }),
+ProdutosModule,
+PedidosModule,
+UsuariosModule
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
