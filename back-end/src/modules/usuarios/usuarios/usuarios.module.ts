@@ -10,5 +10,6 @@ import { Usuarios, UsuariosSchema } from './schemas/usuarios.schema.js';
   ],
   controllers: [UsuariosController],
   providers: [UsuariosService],
+  exports: [UsuariosService]
 })
 export class UsuariosModule {}

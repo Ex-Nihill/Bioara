@@ -17,8 +17,9 @@ export class CreateUsuariosDto {
   email: string;
 
   @IsString()
-  @MinLength(8)
-  senha: string;
+@IsNotEmpty()
+@MinLength(6)
+senha: string;
 
   @IsString()
   @IsNotEmpty()

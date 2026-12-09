@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { createObserveModule } from '@nestjs/observe';
 import { Connection } from 'mongoose';
+import { AuthModule } from './modules/auth/auth.module.js';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -21,7 +22,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        uri: config.get<string>('DATABASE_URL'),
+        uri: `${config.get<string>('DATABASE_URL')}/${config.get<string>('MONGO_DB_NAME')}`,
         onConnectionCreate: (connection: Connection) => {
           connection.on('connected', () => {
             console.log('Banco de dados conectado com sucesso!');
@@ -33,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProdutosModule,
     PedidosModule,
     UsuariosModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

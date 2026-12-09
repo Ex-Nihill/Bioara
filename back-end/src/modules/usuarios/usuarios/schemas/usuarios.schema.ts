@@ -21,10 +21,11 @@ export class Usuarios extends Document {
   })
   email: string;
 
-  @Prop({
-    required: true
-  })
-  senha: string;
+ @Prop({
+  required: true,
+  select: false,
+})
+senha: string;
 
   @Prop({
     required: true,

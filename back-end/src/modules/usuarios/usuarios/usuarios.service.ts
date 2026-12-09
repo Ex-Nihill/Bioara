@@ -6,6 +6,7 @@ import {
 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import * as bcrypt from 'bcrypt';
 
 import { Usuarios } from './schemas/usuarios.schema.js';
 import { CreateUsuariosDto } from './dto/create-usuarios.dto.js';
@@ -40,13 +41,24 @@ export class UsuariosService {
       throw new ConflictException('CPF já cadastrado.');
     }
 
+
+// Criptografa a senha antes de salvar
+const senhaHash = await bcrypt.hash(dadosUsuario.senha, 10);
+
+
     // Cria e salva o usuário
     const novoUsuario = new this.usuarioModel({
       ...dadosUsuario,
       email: email.toLowerCase(),
     });
 
-    return await novoUsuario.save();
+   const usuarioSalvo = await novoUsuario.save();
+
+const usuarioSeguro = usuarioSalvo.toObject();
+
+const { senha: _, ...dadosSeguros } = usuarioSeguro;
+
+return dadosSeguros;
   }
 
   // LISTAGEM DE USUÁRIOS
@@ -94,6 +106,14 @@ async remove(id: string) {
   return {
     mensagem: 'Usuário excluído com sucesso.',
   };
+}
+
+// BUSCAR USUÁRIO POR E-MAIL PARA AUTENTICAÇÃO
+async buscarPorEmail(email: string) {
+  return await this.usuarioModel
+    .findOne({ email: email.toLowerCase() })
+    .select('+senha')
+    .exec();
 }
 
 }
