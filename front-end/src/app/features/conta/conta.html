@@ -1,54 +1,153 @@
+
 <section class="conta-container">
+
   @if (usuario) {
+
     <div class="conta-card">
-      <div class="conta-header">
-        <div>
-          <p class="eyebrow">Minha conta</p>
-          <h2>{{ usuario.nome }}</h2>
+
+      <header class="conta-header">
+
+        <div class="titulo-conta">
+          <span class="eyebrow">BIOARA • ÁREA DO CLIENTE</span>
+          <h1>Minha conta</h1>
+          <p>Bem-vindo(a) à sua área pessoal.</p>
         </div>
-        <button type="button" class="btn-sair" (click)="sair()">Sair</button>
+
+        <button
+          type="button"
+          class="btn-sair"
+          (click)="sair()">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          Sair
+        </button>
+
+      </header>
+
+      <div class="perfil">
+
+        <div class="avatar">
+          <i class="fa-regular fa-user"></i>
+        </div>
+
+        <div class="perfil-info">
+          <span>Olá,</span>
+          <h2>{{ usuario.nome }}</h2>
+          <p>{{ usuario.email }}</p>
+        </div>
+
+      </div>
+
+      <div class="divisor"></div>
+
+      <div class="informacoes-header">
+        <div>
+          <span class="eyebrow">DADOS PESSOAIS</span>
+          <h3>Suas informações</h3>
+        </div>
       </div>
 
       <div class="conta-grid">
+
         <div class="info-box">
-          <span class="label">E-mail</span>
-          <strong>{{ usuario.email }}</strong>
+          <div class="info-icon">
+            <i class="fa-regular fa-user"></i>
+          </div>
+          <div>
+            <span class="label">Nome completo</span>
+            <strong>{{ usuario.nome }}</strong>
+          </div>
         </div>
+
+        <div class="info-box">
+          <div class="info-icon">
+            <i class="fa-regular fa-envelope"></i>
+          </div>
+          <div>
+            <span class="label">E-mail</span>
+            <strong>{{ usuario.email }}</strong>
+          </div>
+        </div>
+
+        @if (usuario.cpf) {
+          <div class="info-box">
+            <div class="info-icon">
+              <i class="fa-regular fa-id-card"></i>
+            </div>
+            <div>
+              <span class="label">CPF</span>
+              <strong>{{ usuario.cpf }}</strong>
+            </div>
+          </div>
+        }
 
         @if (usuario.endereco) {
           <div class="info-box">
-            <span class="label">Endereço</span>
-            <strong>{{ usuario.endereco }}</strong>
+            <div class="info-icon">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+              <span class="label">Endereço</span>
+              <strong>{{ usuario.endereco }}</strong>
+            </div>
           </div>
         }
 
         @if (usuario.cep) {
           <div class="info-box">
-            <span class="label">CEP</span>
-            <strong>{{ usuario.cep }}</strong>
-          </div>
-        }
-
-        @if (usuario.cpf) {
-          <div class="info-box">
-            <span class="label">CPF</span>
-            <strong>{{ usuario.cpf }}</strong>
+            <div class="info-icon">
+              <i class="fa-solid fa-map-pin"></i>
+            </div>
+            <div>
+              <span class="label">CEP</span>
+              <strong>{{ usuario.cep }}</strong>
+            </div>
           </div>
         }
 
         @if (usuario.telefone) {
           <div class="info-box">
-            <span class="label">Telefone</span>
-            <strong>{{ usuario.telefone }}</strong>
+            <div class="info-icon">
+              <i class="fa-solid fa-phone"></i>
+            </div>
+            <div>
+              <span class="label">Telefone</span>
+              <strong>{{ usuario.telefone }}</strong>
+            </div>
           </div>
         }
+
       </div>
+
+      <footer class="conta-footer">
+        <span> <i class="fa-solid fa-leaf"></i> BIOARA</span>
+        <p>Cuidar de você também é cuidar do planeta.</p>
+      </footer>
+
     </div>
+
   } @else {
+
     <div class="conta-vazio">
+
+      <div class="avatar avatar-vazio">
+        <i class="fa-regular fa-user"></i>
+      </div>
+
       <h2>Você ainda não está logado</h2>
-      <p>Faça login para visualizar os dados da sua conta.</p>
-      <button type="button" class="btn-login" [routerLink]="['/login']">Ir para login</button>
+
+      <p>
+        Faça login para visualizar as informações da sua conta.
+      </p>
+
+      <button
+        type="button"
+        class="btn-login"
+        [routerLink]="['/login']">
+        Fazer login
+      </button>
+
     </div>
+
   }
+
 </section>

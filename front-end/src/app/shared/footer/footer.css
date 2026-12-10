@@ -1,9 +1,140 @@
-#informacoes{
-    color: white;
-   display: flex;
-    align-items: flex-start;
-    justify-content: space-around;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-content: center;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#informacoes {
+  width: 100%;
+  background-color: #89430f;
+  color: white;
+  padding: 45px 5% 25px;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* COLUNAS */
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto 40px;
+
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+
+  justify-items: center;
+  align-items: start;
+  text-align: center;
+
+  gap: 30px;
+}
+
+.footer-coluna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.footer-coluna h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.footer-coluna a {
+  color: white;
+  text-decoration: none;
+  font-size: 15px;
+  transition: 0.3s;
+}
+
+.footer-coluna a:hover {
+  text-decoration: underline;
+  opacity: 0.8;
+}
+
+/* ENDEREÇO */
+
+.footer-endereco {
+  max-width: 1200px;
+  margin: 0 auto;
+
+  padding: 25px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+
+  text-align: center;
+  line-height: 2;
+  font-size: 15px;
+}
+
+/* RODAPÉ FINAL */
+
+.footer-final {
+  max-width: 1200px;
+  margin: 0 auto;
+
+  padding-top: 22px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  font-size: 14px;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+  .footer-container {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 40px;
+  }
+
+}
+
+/* CELULAR */
+
+@media (max-width: 600px) {
+
+  #informacoes {
+    padding: 35px 20px 20px;
+  }
+
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px 15px;
+  }
+
+  .footer-coluna {
+    width: 100%;
+  }
+
+  .footer-coluna h3 {
+    font-size: 16px;
+  }
+
+  .footer-coluna a {
+    font-size: 13px;
+  }
+
+  .footer-final {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+    line-height: 1.6;
+  }
+
+}
+
+/* CELULARES PEQUENOS */
+
+@media (max-width: 380px) {
+
+  .footer-container {
+    grid-template-columns: 1fr;
+  }
+
 }

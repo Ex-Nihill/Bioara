@@ -1,96 +1,433 @@
-<div class="container">
-  <div class="content second-content">
-    <div class="first-column">
-      <h2 class="title">Bem-vindo(a)!</h2>
-      <p class="description">comece sua jornada conosco</p>
-      <button class="btn btn-primary" matButton routerLink="/cadastro">cadastre-se</button>
-    </div>
-    <!-- Fim da primeira coluna -->
 
-    <div class="second-column">
-      <h1 class="title">Login</h1>
-      <h3 class="title">Iniciar sessão</h3>
-      <div class="social-midea">
-        <ul class="list-social-media">
-          <li class="item-social-midea">
-            <a href="#"><i class="fa-brands fa-facebook"></i></a>
-          </li>
-          <li class="item-social-midea">
-            <a href="#"><i class="fa-brands fa-google"></i></a>
-          </li>
-          <li class="item-social-midea">
-            <a href="#"><i class="fa-solid fa-apple-whole"></i></a>
-          </li>
-        </ul>
-      </div>
-      <!-- Fim da social-midea -->
-      <p class="description">ou utilize o e-mail para entrar</p>
-      <section class="login">
-        @if (!exibirEsqueciSenha()) {
-          <form [formGroup]="formLogin" (ngSubmit)="onSubmit()">
-            <div class="email">
-              E-mail:
-              <label class="form-label"
-                ><i class="fa-regular fa-envelope"></i>
-                <input type="email" formControlName="email" placeholder="e-mail"
-              /></label>
-              @if (formLogin.get('email')?.invalid && formLogin.get('email')?.touched) {
-                <span style="color: red">o e-mail é obrigatório</span>
+<main class="auth-page">
+  <section
+    class="auth-container"
+    [class.right-panel-active]="modoCadastro()"
+    [class.recovery-active]="exibirEsqueciSenha()"
+  >
+
+    <!-- LOGIN -->
+    <div class="form-container login-container">
+
+      @if (!exibirEsqueciSenha()) {
+        <form
+          [formGroup]="formLogin"
+          (ngSubmit)="entrar()"
+          class="auth-form"
+        >
+          <div class="form-content">
+
+            <div class="brand-mini">
+              <span>BIOARA</span>
+            </div>
+
+            <h1>Bem-vindo de volta!</h1>
+
+            <p class="form-description">
+              Entre na sua conta e continue sua jornada de autocuidado.
+            </p>
+
+            <div class="input-group">
+              <label for="login-email">E-mail</label>
+              <input
+                id="login-email"
+                type="email"
+                formControlName="email"
+                placeholder="Digite seu e-mail"
+                autocomplete="email"
+              />
+
+              @if (campoLoginInvalido('email')) {
+                <small class="field-error">
+                  Informe um e-mail válido.
+                </small>
               }
             </div>
 
-            <div class="senha">
-              Senha:
-              <label class="form-label"
-                ><i class="fa-solid fa-unlock"></i>
-                <input type="password" formControlName="senha" placeholder="senha"
-              /></label>
-              @if (formLogin.get('senha')?.invalid && formLogin.get('senha')?.touched) {
-                <span style="color: red"
-                  >a senha é obrigatória e deve ter no mínimo 6 caracteres</span
-                >
+            <div class="input-group">
+              <label for="login-senha">Senha</label>
+              <input
+                id="login-senha"
+                type="password"
+                formControlName="senha"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+              />
+
+              @if (campoLoginInvalido('senha')) {
+                <small class="field-error">
+                  Informe sua senha.
+                </small>
               }
             </div>
+
+            <button
+              type="button"
+              class="forgot-password"
+              (click)="abrirRecuperacao()"
+            >
+              Esqueceu sua senha?
+            </button>
 
             @if (erroLogin()) {
-              <span style="color: red">E-mail ou senha inválidos.</span>
+              <p class="message error-message">
+                {{ erroLogin() }}
+              </p>
             }
-            <button class="btn btn-second" type="submit" [disabled]="!formLogin.valid">
-              Entrar
+
+            <button type="submit" class="auth-button">
+              Entrar na conta
             </button>
 
-            <button mat-button type="button" (click)="abrirEsqueciSenha()" >
-              Esqueceu a senha?
-            </button>
+            <p class="mobile-switch">
+              Ainda não tem uma conta?
+              <button type="button" (click)="alternarModo()">
+                Cadastre-se
+              </button>
+            </p>
 
-          </form>
+          </div>
+        </form>
+      } @else {
 
-        } @else {
-          <form [formGroup]="formEsqueci" (ngSubmit)="onModificarSenha()">
-            <h3>Modificar Senha</h3>
+        <!-- RECUPERAÇÃO DE SENHA -->
+        <form
+          [formGroup]="formEsqueci"
+          (ngSubmit)="recuperarSenha()"
+          class="auth-form recovery-form"
+        >
+          <div class="form-content">
 
-            <input
-              type="email"
-              formControlName="emailRecuperacao"
-              placeholder="Confirme seu e-mail"
-            />
-            <input type="password" formControlName="novaSenha" placeholder="Digite a nova senha" />
+            <div class="brand-mini">
+              <span class="brand-icon">B</span>
+              <span>BIOARA</span>
+            </div>
+
+            <h1>Recuperar senha</h1>
+
+            <p class="form-description">
+              Informe seu e-mail e escolha uma nova senha.
+            </p>
+
+            <div class="input-group">
+              <label for="recovery-email">E-mail cadastrado</label>
+              <input
+                id="recovery-email"
+                type="email"
+                formControlName="email"
+                placeholder="Digite seu e-mail"
+                autocomplete="email"
+              />
+
+              @if (campoEsqueciInvalido('email')) {
+                <small class="field-error">
+                  Informe um e-mail válido.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="nova-senha">Nova senha</label>
+              <input
+                id="nova-senha"
+                type="password"
+                formControlName="novaSenha"
+                placeholder="Mínimo de 6 caracteres"
+                autocomplete="new-password"
+              />
+
+              @if (campoEsqueciInvalido('novaSenha')) {
+                <small class="field-error">
+                  A senha precisa ter pelo menos 6 caracteres.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="confirmar-nova-senha">
+                Confirmar nova senha
+              </label>
+              <input
+                id="confirmar-nova-senha"
+                type="password"
+                formControlName="confirmarNovaSenha"
+                placeholder="Repita sua nova senha"
+                autocomplete="new-password"
+              />
+
+              @if (campoEsqueciInvalido('confirmarNovaSenha')) {
+                <small class="field-error">
+                  Confirme sua nova senha.
+                </small>
+              }
+            </div>
 
             @if (erroEsqueci()) {
-              <p class="erro">Este e-mail não está cadastrado.</p>
-            }
-            @if (sucessoEsqueci()) {
-              <p class="sucesso">Senha modificada com sucesso no LocalStorage!</p>
+              <p class="message error-message">
+                {{ erroEsqueci() }}
+              </p>
             }
 
-            <button mat-button type="submit">Salvar Nova Senha</button>
-            <button mat-button type="button" (click)="voltarParaLogin()">Voltar ao Login</button>
-          </form>
-        }
-      </section>
+            @if (sucessoEsqueci()) {
+              <p class="message success-message">
+                {{ sucessoEsqueci() }}
+              </p>
+            }
+
+            <button type="submit" class="auth-button">
+              Alterar senha
+            </button>
+
+            <button
+              type="button"
+              class="back-button"
+              (click)="voltarLogin()"
+            >
+              Voltar para o login
+            </button>
+
+          </div>
+        </form>
+      }
+
     </div>
-    <!-- Fim da segunda coluna -->
-  </div>
-  <!-- Fim do second-content-->
-</div>
-<!-- Fim do container -->
+
+    <!-- CADASTRO -->
+    <div class="form-container register-container">
+      <form
+        [formGroup]="formCadastro"
+        (ngSubmit)="cadastrar()"
+        class="auth-form register-form"
+      >
+        <div class="form-content">
+
+          <div class="brand-mini">
+            <span>BIOARA</span>
+          </div>
+
+          <h1>Crie sua conta</h1>
+
+          <p class="form-description">
+            Faça parte de uma beleza mais consciente.
+          </p>
+
+          <div class="register-fields">
+
+            <div class="input-group">
+              <label for="cadastro-nome">Nome completo</label>
+              <input
+                id="cadastro-nome"
+                type="text"
+                formControlName="nome"
+                placeholder="Seu nome"
+                autocomplete="name"
+              />
+
+              @if (campoCadastroInvalido('nome')) {
+                <small class="field-error">
+                  Informe seu nome completo.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-email">E-mail</label>
+              <input
+                id="cadastro-email"
+                type="email"
+                formControlName="email"
+                placeholder="seuemail@exemplo.com"
+                autocomplete="email"
+              />
+
+              @if (campoCadastroInvalido('email')) {
+                <small class="field-error">
+                  Informe um e-mail válido.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-cpf">CPF</label>
+              <input
+                id="cadastro-cpf"
+                type="text"
+                formControlName="cpf"
+                placeholder="Somente números"
+                maxlength="11"
+                inputmode="numeric"
+              />
+
+              @if (campoCadastroInvalido('cpf')) {
+                <small class="field-error">
+                  Informe os 11 números do CPF.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-cep">CEP</label>
+              <input
+                id="cadastro-cep"
+                type="text"
+                formControlName="cep"
+                placeholder="Somente números"
+                maxlength="8"
+                inputmode="numeric"
+              />
+
+              @if (campoCadastroInvalido('cep')) {
+                <small class="field-error">
+                  Informe os 8 números do CEP.
+                </small>
+              }
+            </div>
+
+            <div class="input-group full-width">
+              <label for="cadastro-endereco">Endereço</label>
+              <input
+                id="cadastro-endereco"
+                type="text"
+                formControlName="endereco"
+                placeholder="Rua, número, bairro e cidade"
+                autocomplete="street-address"
+              />
+
+              @if (campoCadastroInvalido('endereco')) {
+                <small class="field-error">
+                  Informe seu endereço.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-senha">Senha</label>
+              <input
+                id="cadastro-senha"
+                type="password"
+                formControlName="senha"
+                placeholder="Mínimo de 6 caracteres"
+                autocomplete="new-password"
+              />
+
+              @if (campoCadastroInvalido('senha')) {
+                <small class="field-error">
+                  A senha deve ter pelo menos 6 caracteres.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-confirmar">Confirmar senha</label>
+              <input
+                id="cadastro-confirmar"
+                type="password"
+                formControlName="confirmarSenha"
+                placeholder="Repita sua senha"
+                autocomplete="new-password"
+              />
+
+              @if (campoCadastroInvalido('confirmarSenha')) {
+                <small class="field-error">
+                  Confirme sua senha.
+                </small>
+              }
+            </div>
+
+          </div>
+
+          @if (
+            formCadastro.errors?.['senhasDiferentes'] &&
+            formCadastro.get('confirmarSenha')?.touched
+          ) {
+            <p class="message error-message">
+              As senhas não coincidem.
+            </p>
+          }
+
+          @if (erroCadastro()) {
+            <p class="message error-message">
+              {{ erroCadastro() }}
+            </p>
+          }
+
+          @if (sucessoCadastro()) {
+            <p class="message success-message">
+              {{ sucessoCadastro() }}
+            </p>
+          }
+
+          <button type="submit" class="auth-button">
+            Criar minha conta
+          </button>
+
+          <p class="mobile-switch">
+            Já possui uma conta?
+            <button type="button" (click)="alternarModo()">
+              Entrar
+            </button>
+          </p>
+
+        </div>
+      </form>
+    </div>
+
+    <!-- PAINEL ANIMADO -->
+    <div class="overlay-container">
+      <div class="overlay">
+
+        <div class="overlay-panel overlay-left">
+          <div class="overlay-content">
+            <span class="overlay-symbol">✳</span>
+
+            <p class="overlay-overline">
+              SUA BELEZA, SUA ESSÊNCIA
+            </p>
+
+            <h2>Já faz parte da BIOARA?</h2>
+
+            <p>
+              Entre na sua conta e continue descobrindo uma nova forma
+              de cuidar de você e do planeta.
+            </p>
+
+            <button
+              type="button"
+              class="overlay-button"
+              (click)="alternarModo()"
+            >
+              Entrar
+            </button>
+          </div>
+        </div>
+
+        <div class="overlay-panel overlay-right">
+          <div class="overlay-content">
+            <span class="overlay-symbol">✳</span>
+
+            <p class="overlay-overline">
+              BELEZA COM PROPÓSITO
+            </p>
+
+            <h2>Um novo jeito de cuidar.</h2>
+
+            <p>
+              Crie sua conta e venha fazer parte de uma comunidade
+              que acredita em beleza, qualidade e sustentabilidade.
+            </p>
+
+            <button
+              type="button"
+              class="overlay-button"
+              (click)="alternarModo()"
+            >
+              Criar conta
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+</main>
