@@ -5,15 +5,23 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CarrinhoFacade } from '../../../core/facades/carrinho.facade';
 import { FavoritosService } from '../../../core/services/favoritos.service';
 import { ProdutoLoja } from '../../../core/models/produto-loja';
+import { OnInit } from '@angular/core';
+import { ProdutosService, Produto as ProdutoApi } from '../../../core/services/produtos.services';
+
 
 interface Produto {
+  _id: string;
   nome: string;
   categoria: string;
   precoOriginal: string;
   preco: string;
   imagem: string;
   avaliacao: number;
+  descricao: string;
+  estoque: number;
+  ativo: boolean;
 }
+
 
 @Component({
   selector: 'app-produtos',
@@ -54,12 +62,13 @@ export class Produtos {
     },
   ];
 
-  readonly produtos: Produto[] = [
+  export class Produtos implements OnInit {
+     readonly produtos: Produto[] = [
     {
       nome: 'Creme Nozes',
       categoria: 'Cuidados para o corpo',
       precoOriginal: 'R$ 59,90',
-      preco: 'R$ 36,90',
+      preco: R$ 36,90,
       imagem: '/images/cremenozes.png',
       avaliacao: 2,
     },
@@ -143,7 +152,7 @@ export class Produtos {
         imagem: '/images/HidratanteGreen.jpg',
         avaliacao: 3,
       }
-  ];
+  ]};
 
   get produtosFiltrados(): Produto[] {
     const termo = this.termoBusca.trim().toLowerCase();

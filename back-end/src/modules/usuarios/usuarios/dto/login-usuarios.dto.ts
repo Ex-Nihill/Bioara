@@ -13,6 +13,7 @@ export class LoginUsuariosDto {
   email: string;
 
   @IsString()
+  @IsNotEmpty()
   @MinLength(6)
   senha: string;
 }

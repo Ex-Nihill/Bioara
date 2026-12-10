@@ -47,10 +47,11 @@ const senhaHash = await bcrypt.hash(dadosUsuario.senha, 10);
 
 
     // Cria e salva o usuário
-    const novoUsuario = new this.usuarioModel({
-      ...dadosUsuario,
-      email: email.toLowerCase(),
-    });
+   const novoUsuario = new this.usuarioModel({
+  ...dadosUsuario,
+  email: email.toLowerCase(),
+  senha: senhaHash,
+});
 
    const usuarioSalvo = await novoUsuario.save();
 
