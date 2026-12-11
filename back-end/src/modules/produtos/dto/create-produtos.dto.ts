@@ -7,6 +7,7 @@ import {
   IsBoolean,
   Min,
   Max,
+  IsUrl,
 } from 'class-validator';
 
 export class CreateProdutoDto {
@@ -18,16 +19,17 @@ export class CreateProdutoDto {
   @IsNotEmpty()
   categoria: string;
 
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   precoOriginal: number;
 
-  @IsNumber()
+ @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   preco: number;
 
   @IsString()
   @IsNotEmpty()
+  @IsUrl()
   imagem: string;
 
   @IsOptional()

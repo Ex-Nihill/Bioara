@@ -5,6 +5,7 @@ import {
   Post,
   Body,
   Param,
+  Patch,
 } from '@nestjs/common';
 
 import { ProdutosService } from './produtos.service.js';
@@ -30,4 +31,13 @@ export class ProdutosController {
   findOne(@Param('id') id: string) {
     return this.produtosService.findOne(id);
   }
+
+@Patch(':id')
+update(
+  @Param('id') id: string,
+  @Body() dadosProduto: UpdateProdutoDto,
+) {
+  return this.produtosService.update(id, dadosProduto);
+}
+
 }

@@ -9,6 +9,8 @@ import { Model } from 'mongoose';
 
 import { Produtos } from './schema/produtos.schema.js';
 import { CreateProdutoDto } from './dto/create-produtos.dto.js';
+import { UpdateProdutoDto } from './dto/update-produtos.dto.js';
+
 
 @Injectable()
 export class ProdutosService {
@@ -21,6 +23,26 @@ export class ProdutosService {
     const novoProduto = new this.produtoModel(dadosProduto);
     return await novoProduto.save();
   }
+
+async update(id: string, dadosProduto: UpdateProdutoDto) {
+  const produtoAtualizado = await this.produtoModel
+    .findByIdAndUpdate(
+      id,
+      dadosProduto,
+      {
+        new: true,
+        runValidators: true,
+      },
+    )
+    .exec();
+
+  if (!produtoAtualizado) {
+    throw new NotFoundException('Produto não encontrado.');
+  }
+
+  return produtoAtualizado;
+}
+
 
   async findAll() {
     return await this.produtoModel.find().exec();
