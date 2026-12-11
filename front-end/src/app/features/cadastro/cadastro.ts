@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import {
   FormGroup,
   ReactiveFormsModule,
@@ -10,6 +10,7 @@ import {
 import { MatAnchor } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
+import { UsuariosService } from '../../core/services/usuarios.service';
 
 
 interface Usuario {
@@ -34,7 +35,7 @@ export class Cadastro implements OnInit {
     private fb: FormBuilder,
     private router: Router,
   ) {}
-
+private usuariosService = inject(UsuariosService);
   validarSenhasIguais(group: AbstractControl): ValidationErrors | null {
     const senha = group.get('senha')?.value;
     const confirmarSenha = group.get('confirmarSenha')?.value;
@@ -85,29 +86,42 @@ export class Cadastro implements OnInit {
   salvarUsuario(lista: Usuario[]): void {
     localStorage.setItem('usuarios', JSON.stringify(lista));
   }
-  onSubmit(): void {
-    if (this.formulario.invalid) return;
-
-    const { nome, email, endereco, senha, confirmarSenha, cep, cpf } = this.formulario.value;
-
-    if (senha !== confirmarSenha) {
-      this.formulario.setErrors({ senhaDiferente: true });
-      return;
-    }
-
-    const usuarios = this.getUsuarios();
-    const usuarioCadastrado = {
-      nome: String(nome).trim(),
-      email: String(email).trim(),
-      endereco: String(endereco).trim(),
-      senha: String(senha),
-      cep: Number(cep),
-      cpf: String(cpf),
-    };
-
-    usuarios.push(usuarioCadastrado);
-    this.salvarUsuario(usuarios);
-    localStorage.setItem('usuarioLogado', JSON.stringify(usuarioCadastrado));
-    this.router.navigate(['/conta']);
+  
+onSubmit(): void {
+  if (this.formulario.invalid) {
+    this.formulario.markAllAsTouched();
+    return;
   }
+
+  const { nome, email, endereco, senha, confirmarSenha, cep, cpf } =
+    this.formulario.value;
+
+  if (senha !== confirmarSenha) {
+    this.formulario.setErrors({ senhaDiferente: true });
+    return;
+  }
+
+  const novoUsuario = {
+    nome: String(nome).trim(),
+    email: String(email).trim(),
+    endereco: String(endereco).trim(),
+    senha: String(senha),
+    cep: String(cep),
+    cpf: String(cpf),
+  };
+
+  this.usuariosService.cadastrar(novoUsuario).subscribe({
+    next: (usuario) => {
+      console.log('Usuário cadastrado:', usuario);
+
+      this.router.navigate(['/login']);
+    },
+    error: (erro) => {
+  console.error('Status:', erro.status);
+  console.error('Mensagem do backend:', erro.error);
+  console.error('Detalhes:', erro.error?.message);
+},
+  });
+}
+
 }

@@ -1,7 +1,7 @@
 <section class="content-section popular-section" aria-labelledby="populares-title">
   <h2 id="populares-title">{{ paginaPromocoes ? 'Ofertas imperdíveis' : 'Produtos populares' }}</h2>
   <div class="product-grid">
-    @for (produto of produtosExibidos; track produto.nome) {
+    @for (produto of produtosExibidos; track produto._id) {
       <article class="product-card" (click)="abrirDetalhes(produto)">
         <a class="offer-tag" routerLink="/promocoes">Oferta imperdível!</a>
         <button

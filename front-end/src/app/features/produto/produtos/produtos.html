@@ -44,38 +44,44 @@
       {{ paginaPromocoes ? 'Ofertas imperdíveis' : 'Produtos populares' }}
     </h2>
     <div class="product-grid">
-      @for (produto of produtosExibidos; track produto.nome) {
-        <article class="product-card" (click)="abrirDetalhes(produto)">
-          <a class="offer-tag" routerLink="/promocoes">Oferta imperdível!</a>
-          <button
-            class="favorite-button"
-            type="button"
-            [class.favorite-active]="estaFavorito(produto)"
-            [attr.aria-label]="estaFavorito(produto) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
-            (click)="alternarFavorito(produto, $event)"
-          >{{ estaFavorito(produto) ? '♥' : '♡' }}</button>
-          <img [src]="produto.imagem" [alt]="produto.nome" />
-          <div class="product-info">
-            <p>{{ produto.categoria }}</p>
-            <h3>{{ produto.nome }}</h3>
-            <div class="rating-row">
-              <span class="stars">{{ obterEstrelas(produto.avaliacao) }}</span>
-              <span class="rating-value">{{ produto.avaliacao }}</span>
+      @if (carregandoProdutos) {
+        <p role="status">Carregando produtos...</p>
+      } @else if (erroAoCarregarProdutos) {
+        <p role="alert">Não foi possível carregar os produtos. Tente novamente mais tarde.</p>
+      } @else {
+        @for (produto of produtosExibidos; track produto._id ?? $index) {
+          <article class="product-card" (click)="abrirDetalhes(produto)">
+            <a class="offer-tag" routerLink="/promocoes">Oferta imperdível!</a>
+            <button
+              class="favorite-button"
+              type="button"
+              [class.favorite-active]="estaFavorito(produto)"
+              [attr.aria-label]="estaFavorito(produto) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
+              (click)="alternarFavorito(produto, $event)"
+            >{{ estaFavorito(produto) ? '♥' : '♡' }}</button>
+            <img [src]="produto.imagem" [alt]="produto.nome" />
+            <div class="product-info">
+              <p>{{ produto.categoria }}</p>
+              <h3>{{ produto.nome }}</h3>
+              <div class="rating-row">
+                <span class="stars">{{ obterEstrelas(produto.avaliacao) }}</span>
+                <span class="rating-value">{{ produto.avaliacao }}</span>
+              </div>
+              <s class="original-price">{{ formatarPreco(produto.precoOriginal) }}</s>
+              <strong>{{ formatarPreco(produto.preco) }}</strong>
             </div>
-            <s class="original-price">{{ produto.precoOriginal }}</s>
-            <strong>{{ produto.preco }}</strong>
-          </div>
-          <button
-            class="add-to-cart-button"
-            type="button"
-            (click)="$event.stopPropagation(); adicionarAoCarrinho(produto)"
-          >
-            <span aria-hidden="true">&#128722;</span>
-            <span class="sr-only">Adicionar ao carrinho</span>
-          </button>
-        </article>
-      } @empty {
-        <p class="empty-state">Nenhum produto encontrado.</p>
+            <button
+              class="add-to-cart-button"
+              type="button"
+              (click)="$event.stopPropagation(); adicionarAoCarrinho(produto)"
+            >
+              <span aria-hidden="true">&#128722;</span>
+              <span class="sr-only">Adicionar ao carrinho</span>
+            </button>
+          </article>
+        } @empty {
+          <p class="empty-state">Nenhum produto encontrado.</p>
+        }
       }
     </div>
     @if (existemMaisProdutos) {
@@ -126,9 +132,9 @@
           <div class="modal-price-row">
             <div>
               <span class="modal-label">Por apenas</span>
-              <strong>{{ produtoSelecionado.preco }}</strong>
+              <strong>{{ formatarPreco(produtoSelecionado.preco) }}</strong>
             </div>
-            <span class="modal-original">{{ produtoSelecionado.precoOriginal }}</span>
+            <span class="modal-original">{{ formatarPreco(produtoSelecionado.precoOriginal) }}</span>
           </div>
           <button
             type="button"
