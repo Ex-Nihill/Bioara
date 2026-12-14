@@ -4,6 +4,11 @@ import { ProdutoLoja } from '../models/produto-loja';
 
 @Injectable({ providedIn: 'root' })
 export class FavoritosService {
+
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl = 'http://localhost:3000/usuarios/:id/favoritos';
+
   private readonly chaveBase = 'bioara-favoritos';
   private readonly lista = signal<ProdutoLoja[]>(this.carregar());
   readonly favoritos = this.lista.asReadonly();

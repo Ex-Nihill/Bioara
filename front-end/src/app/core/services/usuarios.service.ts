@@ -25,4 +25,6 @@ export class UsuariosService {
   cadastrar(usuario: Usuario): Observable<Usuario> {
     return this.http.post<Usuario>(this.apiUrl, usuario);
   }
+
+  
 }

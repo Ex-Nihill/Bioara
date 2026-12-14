@@ -1,11 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import { Produtos } from '../../../produtos/schema/produtos.schema.js';
 
 export type UsuariosDocument = HydratedDocument<Usuarios>;
 
 @Schema({ collection: 'usuarios', timestamps: true })
 export class Usuarios {
-
   @Prop({ required: true, trim: true })
   nome: string;
 
@@ -29,6 +29,9 @@ export class Usuarios {
   @Prop({ required: true, trim: true })
   cep: string;
 
+  @Prop({ required: false, default: [] })
+  favoritos: string[];
+
   @Prop({
     required: true,
     unique: true,
@@ -37,7 +40,7 @@ export class Usuarios {
   cpf: string;
 
   @Prop({ required: false, trim: true })
-telefone?: string;
+  telefone?: string;
 }
 
 export const UsuariosSchema = SchemaFactory.createForClass(Usuarios);

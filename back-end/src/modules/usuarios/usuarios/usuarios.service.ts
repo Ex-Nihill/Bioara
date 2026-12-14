@@ -33,33 +33,29 @@ export class UsuariosService {
     }
 
     // Verifica se o CPF já está cadastrado
-    const cpfExistente = await this.usuarioModel
-      .findOne({ cpf })
-      .exec();
+    const cpfExistente = await this.usuarioModel.findOne({ cpf }).exec();
 
     if (cpfExistente) {
       throw new ConflictException('CPF já cadastrado.');
     }
 
-
-// Criptografa a senha antes de salvar
-const senhaHash = await bcrypt.hash(dadosUsuario.senha, 10);
-
+    // Criptografa a senha antes de salvar
+    const senhaHash = await bcrypt.hash(dadosUsuario.senha, 10);
 
     // Cria e salva o usuário
-   const novoUsuario = new this.usuarioModel({
-  ...dadosUsuario,
-  email: email.toLowerCase(),
-  senha: senhaHash,
-});
+    const novoUsuario = new this.usuarioModel({
+      ...dadosUsuario,
+      email: email.toLowerCase(),
+      senha: senhaHash,
+    });
 
-   const usuarioSalvo = await novoUsuario.save();
+    const usuarioSalvo = await novoUsuario.save();
 
-const usuarioSeguro = usuarioSalvo.toObject();
+    const usuarioSeguro = usuarioSalvo.toObject();
 
-const { senha: _, ...dadosSeguros } = usuarioSeguro;
+    const { senha: _, ...dadosSeguros } = usuarioSeguro;
 
-return dadosSeguros;
+    return dadosSeguros;
   }
 
   // LISTAGEM DE USUÁRIOS
@@ -68,53 +64,79 @@ return dadosSeguros;
   }
 
   // BUSCAR USUÁRIO POR ID
-async findOne(id: string) {
-  const usuario = await this.usuarioModel.findById(id).exec();
+  async findOne(id: string) {
+    const usuario = await this.usuarioModel.findById(id).exec();
 
-  if (!usuario) {
-    throw new NotFoundException('Usuário não encontrado.');
+    if (!usuario) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    return usuario;
   }
 
-  return usuario;
-}
+  // ATUALIZAR USUÁRIO
+  async update(id: string, dadosUsuario: UpdateUsuariosDto) {
+    const usuarioAtualizado = await this.usuarioModel
+      .findByIdAndUpdate(id, dadosUsuario, {
+        new: true,
+        runValidators: true,
+      })
+      .exec();
 
-// ATUALIZAR USUÁRIO
-async update(id: string, dadosUsuario: UpdateUsuariosDto) {
-  const usuarioAtualizado = await this.usuarioModel
-    .findByIdAndUpdate(id, dadosUsuario, {
-      new: true,
-      runValidators: true,
-    })
-    .exec();
+    if (!usuarioAtualizado) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
 
-  if (!usuarioAtualizado) {
-    throw new NotFoundException('Usuário não encontrado.');
+    return usuarioAtualizado;
   }
 
-  return usuarioAtualizado;
-}
+  // EXCLUIR USUÁRIO
+  async remove(id: string) {
+    const usuarioExcluido = await this.usuarioModel
+      .findByIdAndDelete(id)
+      .exec();
 
-// EXCLUIR USUÁRIO
-async remove(id: string) {
-  const usuarioExcluido = await this.usuarioModel
-    .findByIdAndDelete(id)
-    .exec();
+    if (!usuarioExcluido) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
 
-  if (!usuarioExcluido) {
-    throw new NotFoundException('Usuário não encontrado.');
+    return {
+      mensagem: 'Usuário excluído com sucesso.',
+    };
   }
 
-  return {
-    mensagem: 'Usuário excluído com sucesso.',
-  };
-}
+  // BUSCAR USUÁRIO POR E-MAIL PARA AUTENTICAÇÃO
+  async buscarPorEmail(email: string) {
+    return await this.usuarioModel
+      .findOne({ email: email.toLowerCase() })
+      .select('+senha')
+      .exec();
+  }
 
-// BUSCAR USUÁRIO POR E-MAIL PARA AUTENTICAÇÃO
-async buscarPorEmail(email: string) {
-  return await this.usuarioModel
-    .findOne({ email: email.toLowerCase() })
-    .select('+senha')
-    .exec();
-}
+  async alternarFavorito(produtoId: string, usuarioId: string) {
+    const usuario = await this.usuarioModel.findById(usuarioId);
+    if (!usuario) throw new NotFoundException('Usuario não encontrado');
+
+    const { favoritos } = usuario;
+
+    const temFavorito = favoritos.find((f) => f === produtoId);
+    let newFavorito = favoritos;
+    if (temFavorito) {
+      newFavorito = favoritos.filter((item) => item !== produtoId);
+    } else {
+      newFavorito.push(produtoId);
+    }
+    usuario.favoritos = newFavorito;
+    return await this.update(usuarioId, usuario);
+  }
+
+  async buscarFavoritos (id : string){
+    const usuarios = await this.usuarioModel.findById(id);
+    if (!usuarios) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    return usuarios.favoritos;
+  }
 
 }
