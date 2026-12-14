@@ -1,132 +1,182 @@
-import { computed, inject, Injectable, PLATFORM_ID, signal, effect } from '@angular/core';
-import { ItemCarrinhoType } from '../models/item-carrinho';
+
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
+import { ItemCarrinhoType } from '../models/item-carrinho';
 
-@Injectable({ providedIn: 'root' })
+interface ProdutoCarrinhoApi {
+  _id: string;
+  nome: string;
+  categoria?: string;
+  preco?: number;
+  imagem?: string;
+  descricao?: string;
+}
+
+interface ItemCarrinhoApi {
+  produto: ProdutoCarrinhoApi;
+  quantidade: number;
+  preco: number;
+}
+
+interface CarrinhoApi {
+  usuario: string;
+  itens: ItemCarrinhoApi[];
+  valorTotal: number;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
 export class CarrinhoService {
-  private readonly chaveStorage = 'minha-loja-carrinho';
+  private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
-  private carrinho = signal<ItemCarrinhoType[]>(this.carregarCarrinhoSalvo());
 
-  constructor() {
-    effect(() => {
-      this.salvarCarrinho(this.carrinho());
-    });
-  }
+  private readonly apiUrl = 'http://localhost:3000/carrinho';
+
+  private carrinho = signal<ItemCarrinhoType[]>([]);
 
   itens = computed(() => this.carrinho());
-  public quantidade = computed(() =>
-    this.carrinho().reduce((total, item) => total + (item.quantidade ?? 1), 0),
+
+  quantidade = computed(() =>
+    this.carrinho().reduce(
+      (total, item) => total + (item.quantidade ?? 1),
+      0,
+    ),
   );
-  public total = computed(() =>
-    this.carrinho().reduce((total, item) => total + item.preco * (item.quantidade ?? 1), 0),
+
+  total = computed(() =>
+    this.carrinho().reduce(
+      (total, item) => total + item.preco * (item.quantidade ?? 1),
+      0,
+    ),
   );
+
   carrinhoVazio = computed(() => this.carrinho().length === 0);
 
-  public adicionar(produto: ItemCarrinhoType) {
-    this.carrinho.update((lista) => {
-      const itemExistente = lista.find(
-        (item) => item.nome === produto.nome && item.preco === produto.preco,
-      );
-
-      if (itemExistente) {
-        return lista.map((item) =>
-          item === itemExistente
-            ? { ...item, quantidade: (item.quantidade ?? 1) + (produto.quantidade ?? 1) }
-            : item,
-        );
-      }
-
-      return [...lista, { ...produto, quantidade: produto.quantidade ?? 1 }];
-    });
-  }
-
-  public diminuirQuantidade(produto: ItemCarrinhoType) {
-    this.carrinho.update((lista) =>
-      lista.flatMap((item) => {
-        if (item !== produto) {
-          return [item];
-        }
-
-        const quantidade = item.quantidade ?? 1;
-        return quantidade > 1 ? [{ ...item, quantidade: quantidade - 1 }] : [];
-      }),
-    );
-  }
-
-  public deletar(produto: ItemCarrinhoType) {
-    const newList = this.carrinho().filter((item) => item !== produto);
-    this.carrinho.set(newList);
-  }
-
-  public limpar() {
-    this.carrinho.set([]);
-  }
-
-  public carregarCarrinhoDoUsuarioAtual(): void {
-    this.carrinho.set(this.carregarCarrinhoSalvo());
-  }
-
-  private getChaveCarrinhoAtual(): string {
-    if (!this.estaNoNavegador()) {
-      return this.chaveStorage;
+  // Recupera o ID do usuário que realizou login
+  private obterUsuarioId(): string | null {
+    if (!isPlatformBrowser(this.platformId)) {
+      return null;
     }
 
     const usuarioLogado = localStorage.getItem('usuarioLogado');
+
     if (!usuarioLogado) {
-      return `${this.chaveStorage}-visitante`;
+      return null;
     }
 
     try {
-      const usuario = JSON.parse(usuarioLogado) as { email?: string; nome?: string };
-      const identificador = usuario.email ?? usuario.nome ?? 'visitante';
-      return `${this.chaveStorage}-${String(identificador).trim().toLowerCase()}`;
+      const usuario = JSON.parse(usuarioLogado) as { _id?: string };
+      return usuario._id ?? null;
     } catch {
-      return `${this.chaveStorage}-visitante`;
+      return null;
     }
   }
 
-  private estaNoNavegador(): boolean {
-    return isPlatformBrowser(this.platformId);
+  // Converte a resposta do NestJS para o modelo utilizado pelo Angular
+  private converterCarrinho(resposta: CarrinhoApi): ItemCarrinhoType[] {
+    return resposta.itens.map((item) => ({
+      _id: item.produto._id,
+      nome: item.produto.nome,
+      preco: item.preco,
+      quantidade: item.quantidade,
+      imagem: item.produto.imagem,
+      descricao: item.produto.descricao,
+      categoria: item.produto.categoria,
+    }));
   }
 
-  private carregarCarrinhoSalvo(): ItemCarrinhoType[] {
-    if (!this.estaNoNavegador()) {
-      return [];
-    }
+  // Busca o carrinho no MongoDB
+  public carregarCarrinhoDoUsuarioAtual(): void {
+    const usuarioId = this.obterUsuarioId();
 
-    const chave = this.getChaveCarrinhoAtual();
-    const dadosSalvos = localStorage.getItem(chave);
-    if (!dadosSalvos) {
-      return [];
-    }
-
-    try {
-      const itensSalvos = JSON.parse(dadosSalvos) as ItemCarrinhoType[];
-      return itensSalvos.reduce<ItemCarrinhoType[]>((itens, item) => {
-        const itemExistente = itens.find(
-          (atual) => atual.nome === item.nome && atual.preco === item.preco,
-        );
-        const quantidade = item.quantidade ?? 1;
-
-        if (itemExistente) {
-          itemExistente.quantidade = (itemExistente.quantidade ?? 1) + quantidade;
-          return itens;
-        }
-
-        return [...itens, { ...item, quantidade }];
-      }, []);
-    } catch {
-      return [];
-    }
-  }
-
-  private salvarCarrinho(itens: ItemCarrinhoType[]) {
-    if (!this.estaNoNavegador()) {
+    if (!usuarioId) {
+      this.carrinho.set([]);
       return;
     }
 
-    const chave = this.getChaveCarrinhoAtual();
-    localStorage.setItem(chave, JSON.stringify(itens));
+    this.http.get<CarrinhoApi>(`${this.apiUrl}/${usuarioId}`).subscribe({
+      next: (resposta) => {
+        this.carrinho.set(this.converterCarrinho(resposta));
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar carrinho:', erro);
+      },
+    });
+  }
+
+  // Adiciona produto
+  public adicionar(produto: ItemCarrinhoType): void {
+    const usuarioId = this.obterUsuarioId();
+
+    if (!usuarioId) return;
+
+    this.http.post(
+      `${this.apiUrl}/${usuarioId}/itens`,
+      {
+        produtoId: produto._id,
+        quantidade: produto.quantidade ?? 1,
+      },
+    ).subscribe({
+      next: () => this.carregarCarrinhoDoUsuarioAtual(),
+      error: (erro) => {
+        console.error('Erro ao adicionar produto:', erro);
+      },
+    });
+  }
+
+  // Diminui a quantidade ou remove o produto quando chegar a zero
+  public diminuirQuantidade(produto: ItemCarrinhoType): void {
+    const usuarioId = this.obterUsuarioId();
+
+    if (!usuarioId) return;
+
+    const quantidadeAtual = produto.quantidade ?? 1;
+
+    if (quantidadeAtual <= 1) {
+      this.deletar(produto);
+      return;
+    }
+
+    this.http.patch(
+      `${this.apiUrl}/${usuarioId}/itens/${produto._id}`,
+      { quantidade: quantidadeAtual - 1 },
+    ).subscribe({
+      next: () => this.carregarCarrinhoDoUsuarioAtual(),
+      error: (erro) => {
+        console.error('Erro ao atualizar quantidade:', erro);
+      },
+    });
+  }
+
+  // Remove um produto
+  public deletar(produto: ItemCarrinhoType): void {
+    const usuarioId = this.obterUsuarioId();
+
+    if (!usuarioId) return;
+
+    this.http.delete(
+      `${this.apiUrl}/${usuarioId}/itens/${produto._id}`,
+    ).subscribe({
+      next: () => this.carregarCarrinhoDoUsuarioAtual(),
+      error: (erro) => {
+        console.error('Erro ao remover produto:', erro);
+      },
+    });
+  }
+
+  // Esvazia o carrinho
+  public limpar(): void {
+    const usuarioId = this.obterUsuarioId();
+
+    if (!usuarioId) return;
+
+    this.http.delete(`${this.apiUrl}/${usuarioId}`).subscribe({
+      next: () => this.carrinho.set([]),
+      error: (erro) => {
+        console.error('Erro ao limpar carrinho:', erro);
+      },
+    });
   }
 }

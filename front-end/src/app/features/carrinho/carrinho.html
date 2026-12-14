@@ -26,9 +26,18 @@
                 mat-stroked-button
                 type="button"
                 [attr.aria-label]="'Aumentar quantidade de ' + item.nome"
-                (click)="carrinhoFacade.adicionarProduto({ nome: item.nome, preco: item.preco })"
-              >
-                
+                (click)="
+                  carrinhoFacade.adicionarProduto({
+                    _id: item._id,
+                    nome: item.nome,
+                    preco: item.preco,
+                    imagem: item.imagem,
+                    descricao: item.descricao,
+                    categoria: item.categoria,
+                    quantidade: 1,
+                  })
+                "
+              > +
               </button>
             </div>
             <button

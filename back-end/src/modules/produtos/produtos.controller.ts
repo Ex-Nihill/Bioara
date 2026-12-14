@@ -10,6 +10,7 @@ import {
 
 import { ProdutosService } from './produtos.service.js';
 import { CreateProdutoDto } from './dto/create-produtos.dto.js';
+import { UpdateProdutoDto } from './dto/update-produtos.dto.js';
 
 @Controller('produtos')
 export class ProdutosController {

@@ -28,4 +28,7 @@ export class CarrinhoFacade {
   deletar(produto: ItemCarrinhoType){
     this.carrinhoService.deletar(produto)
   }
+  carregarCarrinhoDoUsuarioAtual() {
+  this.carrinhoService.carregarCarrinhoDoUsuarioAtual();
+}
 }

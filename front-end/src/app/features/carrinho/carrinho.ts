@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { inject } from '@angular/core';
+
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { CarrinhoFacade } from '../../core/facades/carrinho.facade';
@@ -10,9 +10,13 @@ import { CarrinhoFacade } from '../../core/facades/carrinho.facade';
   templateUrl: './carrinho.html',
   styleUrl: './carrinho.css',
 })
-export class Carrinho {
+export class Carrinho implements OnInit {
   carrinhoFacade = inject(CarrinhoFacade);
 
   quantidadeCarrinho = this.carrinhoFacade.quantidade;
   totalCarrinho = this.carrinhoFacade.total;
+
+  ngOnInit(): void {
+    this.carrinhoFacade['carregarCarrinhoDoUsuarioAtual'];
+  }
 }

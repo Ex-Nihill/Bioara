@@ -3,16 +3,10 @@ import { FormGroup, ReactiveFormsModule, Validators, FormBuilder } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink } from '@angular/router';
+import { LoginService } from '../../core/services/login.service';
+import { inject } from '@angular/core';
 
-interface Usuario {
-  nome: string;
-  email: string;
-  senha: string;
-  endereco?: string;
-  cep?: number | string;
-  cpf?: number | string;
-  telefone?: number | string;
-}
+
 
 @Component({
   selector: 'app-login',
@@ -21,6 +15,7 @@ interface Usuario {
   styleUrl: './login.css',
 })
 export class Login implements OnInit {
+  private loginService = inject(LoginService);
   erroLogin = signal(false);
 
   //estrutura para modifivar senha
@@ -50,51 +45,50 @@ export class Login implements OnInit {
   ngOnInit(): void {
     this.setupForm();
   }
-  getUsuarios(): Usuario[] {
-    const dados = localStorage.getItem('usuarios');
-    return dados ? JSON.parse(dados) : [];
+  
+  
+onSubmit(): void {
+  if (this.formLogin.invalid) {
+    this.formLogin.markAllAsTouched();
+    return;
   }
-  salvarUsuario(lista: Usuario[]): void {
-    localStorage.setItem('usuarios', JSON.stringify(lista));
-  }
-  onSubmit(): void {
-    if (this.formLogin.invalid) return;
 
-    const { email, senha } = this.formLogin.value;
-    const usuarios = this.getUsuarios();
-    console.log(email);
-    console.log(senha);
-    console.log(usuarios);
-    const usuario = usuarios.find((item) => item.email === email && item.senha === senha);
+  const { email, senha } = this.formLogin.value;
 
-    if (!usuario) {
+  this.loginService.login({ email, senha }).subscribe({
+    next: (resposta) => {
+      console.log('Login realizado:', resposta);
+
+      this.erroLogin.set(false);
+
+      localStorage.setItem(
+        'usuarioLogado',
+        JSON.stringify(resposta.usuario)
+      );
+
+      this.router.navigate(['/']);
+    },
+
+    error: (erro) => {
+      console.error('Erro no login:', erro);
       this.erroLogin.set(true);
-      return;
-    }
+    },
+  });
+}
 
-    this.erroLogin.set(false);
-    localStorage.setItem('usuarioLogado', JSON.stringify(usuario));
-    this.router.navigate(['/']);
-  }
   onModificarSenha(): void {
-    if (this.formEsqueci.invalid) return;
-    const {emailRecuperacao, novaSenha} = this.formEsqueci.value;
-    const usuarios = this.getUsuarios();
-    const usuarioIndex = usuarios.findIndex((item) => item.email === emailRecuperacao);
-
-    if (usuarioIndex === -1){
-      this.erroEsqueci.set(true);
-      this.sucessoEsqueci.set(false);
-      return;
-    }
-    usuarios[usuarioIndex].senha = novaSenha;
-    //atualiza a lista de dados no localstorage
-    this.salvarUsuario(usuarios);
-
-    this.erroEsqueci.set(false);
-    this.sucessoEsqueci.set(true);
-    this.formEsqueci.reset();
+  if (this.formEsqueci.invalid) {
+    this.formEsqueci.markAllAsTouched();
+    return;
   }
+
+  console.warn(
+    'A recuperação de senha ainda precisa ser implementada no backend.'
+  );
+
+  this.erroEsqueci.set(false);
+  this.sucessoEsqueci.set(false);
+}
 
   abrirEsqueciSenha(): void {
     this.exibirEsqueciSenha.set(true);

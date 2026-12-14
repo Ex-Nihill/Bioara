@@ -128,25 +128,27 @@ export class Produtos implements OnInit {
   fecharDetalhes(): void {
     this.produtoSelecionado = null;
   }
-  adicionarAoCarrinho(produto: Produto): void {
-    const usuarioLogado = localStorage.getItem('usuarioLogado');
+ adicionarAoCarrinho(produto: Produto): void {
+  const usuarioLogado = localStorage.getItem('usuarioLogado');
 
-    if (!usuarioLogado) {
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    this.carrinhoFacade.adicionarProduto({
-      nome: produto.nome,
-      preco: produto.preco,
-      imagem: produto.imagem,
-      categoria: produto.categoria,
-      descricao: this.produtoParaFavorito(produto).descricao,
-    });
-    this.mostrarConfirmacaoCarrinho(produto);
-    this.fecharDetalhes();
+  if (!usuarioLogado) {
+    this.router.navigate(['/login']);
+    return;
   }
 
+  this.carrinhoFacade.adicionarProduto({
+    _id: produto._id,
+    nome: produto.nome,
+    preco: produto.preco,
+    imagem: produto.imagem,
+    categoria: produto.categoria,
+    descricao: produto.descricao,
+    quantidade: 1,
+  });
+
+  this.mostrarConfirmacaoCarrinho(produto);
+  this.fecharDetalhes();
+}
   formatarPreco(valor: number): string {
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }

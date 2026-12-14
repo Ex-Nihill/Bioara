@@ -18,8 +18,8 @@ interface Usuario {
   email: string;
   senha: string;
   endereco?: string;
-  cep?: number | string;
-  cpf?: number | string;
+  cep?: string;
+  cpf?: string;
   telefone?: number | string;
 
 }
@@ -66,10 +66,15 @@ private usuariosService = inject(UsuariosService);
         //   Validators.required
         // ]],
 
-        cpf: ['', [Validators.required, Validators.minLength(11)]],
+        cpf: ['', [
+  Validators.required,
+  Validators.pattern(/^\d{11}$/)
+]],
 
-        cep: ['', [Validators.required, Validators.minLength(8)]],
-
+cep: ['', [
+  Validators.required,
+  Validators.pattern(/^\d{8}$/)
+]],
         endereco: ['', [Validators.required]],
       },
       { validators: this.validarSenhasIguais },
@@ -102,13 +107,14 @@ onSubmit(): void {
   }
 
   const novoUsuario = {
-    nome: String(nome).trim(),
-    email: String(email).trim(),
-    endereco: String(endereco).trim(),
-    senha: String(senha),
+    nome,
+    email: email.trim().toLowerCase(),
+    endereco,
+    senha,
     cep: String(cep),
     cpf: String(cpf),
   };
+  console.log('E-mail enviado:', JSON.stringify(email));
 
   this.usuariosService.cadastrar(novoUsuario).subscribe({
     next: (usuario) => {

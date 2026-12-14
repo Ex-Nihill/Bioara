@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsString,
   MinLength,
+  IsOptional,
 } from 'class-validator';
 
 export class CreateUsuariosDto {
@@ -33,7 +34,7 @@ senha: string;
   @IsNotEmpty()
   cpf: string;
 
-  @IsString()
-  @IsNotEmpty()
-  telefone: string;
+ @IsOptional()
+@IsString()
+telefone?: string;
 }

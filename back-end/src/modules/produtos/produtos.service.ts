@@ -45,8 +45,13 @@ async update(id: string, dadosProduto: UpdateProdutoDto) {
 
 
   async findAll() {
-    return await this.produtoModel.find().exec();
-  }
+  const produtos = await this.produtoModel.find().lean().exec();
+
+  console.log('Quantidade de produtos:', produtos.length);
+  console.log('Produtos encontrados:', produtos);
+
+  return produtos;
+}
 
   async findOne(id: string) {
     const produto = await this.produtoModel.findById(id).exec();

@@ -76,12 +76,10 @@
             />
             <input type="password" formControlName="novaSenha" placeholder="Digite a nova senha" />
 
-            @if (erroEsqueci()) {
-              <p class="erro">Este e-mail não está cadastrado.</p>
-            }
-            @if (sucessoEsqueci()) {
-              <p class="sucesso">Senha modificada com sucesso no LocalStorage!</p>
-            }
+           <p class="erro">
+  A recuperação de senha ainda não está disponível.
+  Entre em contato com o suporte para alterar sua senha.
+</p>
 
             <button mat-button type="submit">Salvar Nova Senha</button>
             <button mat-button type="button" (click)="voltarParaLogin()">Voltar ao Login</button>

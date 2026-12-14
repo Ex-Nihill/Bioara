@@ -11,6 +11,8 @@ import { AppService } from './app.service.js';
 import { ProdutosModule } from './modules/produtos/produtos.module.js';
 import { PedidosModule } from './modules/pedidos/pedidos/pedidos.module.js';
 import { UsuariosModule } from './modules/usuarios/usuarios/usuarios.module.js';
+import { CarrinhoModule } from './modules/carrinho/carrinho.module.js';
+
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -26,6 +28,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         onConnectionCreate: (connection: Connection) => {
           connection.on('connected', () => {
             console.log('Banco de dados conectado com sucesso!');
+            console.log('Banco utilizado:', connection.name);
           });
         },
       }),
@@ -35,6 +38,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PedidosModule,
     UsuariosModule,
     AuthModule,
+    CarrinhoModule,
   ],
   controllers: [AppController],
   providers: [AppService],
