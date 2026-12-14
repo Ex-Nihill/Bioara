@@ -17,6 +17,6 @@ export class Carrinho implements OnInit {
   totalCarrinho = this.carrinhoFacade.total;
 
   ngOnInit(): void {
-    this.carrinhoFacade['carregarCarrinhoDoUsuarioAtual'];
+    this.carrinhoFacade.carregarCarrinhoDoUsuarioAtual();
   }
 }

@@ -61,6 +61,7 @@ export class ProdutosHome implements OnInit {
 
   produtoParaFavorito(produto: Produto): ProdutoLoja {
     return {
+      _id: produto._id,
       nome: produto.nome,
       categoria: produto.categoria,
       preco: produto.preco,
@@ -109,6 +110,7 @@ export class ProdutosHome implements OnInit {
     }
 
     this.carrinhoFacade.adicionarProduto({
+       _id: produto._id,
       nome: produto.nome,
       preco: produto.preco,
     });

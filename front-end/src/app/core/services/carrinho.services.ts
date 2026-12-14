@@ -33,6 +33,7 @@ export class CarrinhoService {
   private readonly platformId = inject(PLATFORM_ID);
 
   private readonly apiUrl = 'http://localhost:3000/carrinho';
+  private readonly chaveCarrinhoVisitante = 'minha-loja-carrinho-visitante';
 
   private carrinho = signal<ItemCarrinhoType[]>([]);
 
@@ -74,6 +75,60 @@ export class CarrinhoService {
     }
   }
 
+  private carregarCarrinhoVisitante(): ItemCarrinhoType[] {
+    if (!isPlatformBrowser(this.platformId)) {
+      return [];
+    }
+
+    let dados: string | null;
+    try {
+      dados = localStorage.getItem(this.chaveCarrinhoVisitante);
+    } catch (erro) {
+      console.error('Erro ao acessar o carrinho local:', erro);
+      return [];
+    }
+
+    if (!dados) {
+      return [];
+    }
+
+    try {
+      const itens: unknown = JSON.parse(dados);
+      if (
+        Array.isArray(itens) &&
+        itens.every(
+          (item): item is ItemCarrinhoType =>
+            typeof item === 'object' &&
+            item !== null &&
+            typeof item._id === 'string' &&
+            typeof item.nome === 'string' &&
+            typeof item.preco === 'number',
+        )
+      ) {
+        return itens;
+      }
+
+      console.error('Formato inválido no carrinho local.');
+    } catch (erro) {
+      console.error('Erro ao interpretar o carrinho local:', erro);
+    }
+
+    return [];
+  }
+
+  private salvarCarrinhoVisitante(itens: ItemCarrinhoType[]): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(this.chaveCarrinhoVisitante, JSON.stringify(itens));
+    } catch (erro) {
+      console.error('Erro ao salvar o carrinho local:', erro);
+      throw erro;
+    }
+  }
+
   // Converte a resposta do NestJS para o modelo utilizado pelo Angular
   private converterCarrinho(resposta: CarrinhoApi): ItemCarrinhoType[] {
     return resposta.itens.map((item) => ({
@@ -92,7 +147,7 @@ export class CarrinhoService {
     const usuarioId = this.obterUsuarioId();
 
     if (!usuarioId) {
-      this.carrinho.set([]);
+      this.carrinho.set(this.carregarCarrinhoVisitante());
       return;
     }
 
@@ -110,7 +165,24 @@ export class CarrinhoService {
   public adicionar(produto: ItemCarrinhoType): void {
     const usuarioId = this.obterUsuarioId();
 
-    if (!usuarioId) return;
+    if (!usuarioId) {
+      const quantidadeAdicionada = produto.quantidade ?? 1;
+      const existente = this.carrinho().find((item) => item._id === produto._id);
+      const itens = existente
+        ? this.carrinho().map((item) =>
+            item._id === produto._id
+              ? {
+                  ...item,
+                  quantidade: (item.quantidade ?? 1) + quantidadeAdicionada,
+                }
+              : item,
+          )
+        : [...this.carrinho(), { ...produto, quantidade: quantidadeAdicionada }];
+
+      this.carrinho.set(itens);
+      this.salvarCarrinhoVisitante(itens);
+      return;
+    }
 
     this.http.post(
       `${this.apiUrl}/${usuarioId}/itens`,
@@ -130,7 +202,24 @@ export class CarrinhoService {
   public diminuirQuantidade(produto: ItemCarrinhoType): void {
     const usuarioId = this.obterUsuarioId();
 
-    if (!usuarioId) return;
+    if (!usuarioId) {
+      const itemAtual = this.carrinho().find((item) => item._id === produto._id);
+      if (!itemAtual) return;
+
+      const quantidadeAtual = itemAtual.quantidade ?? 1;
+      const itens =
+        quantidadeAtual <= 1
+          ? this.carrinho().filter((item) => item._id !== produto._id)
+          : this.carrinho().map((item) =>
+              item._id === produto._id
+                ? { ...item, quantidade: quantidadeAtual - 1 }
+                : item,
+            );
+
+      this.carrinho.set(itens);
+      this.salvarCarrinhoVisitante(itens);
+      return;
+    }
 
     const quantidadeAtual = produto.quantidade ?? 1;
 
@@ -154,7 +243,12 @@ export class CarrinhoService {
   public deletar(produto: ItemCarrinhoType): void {
     const usuarioId = this.obterUsuarioId();
 
-    if (!usuarioId) return;
+    if (!usuarioId) {
+      const itens = this.carrinho().filter((item) => item._id !== produto._id);
+      this.carrinho.set(itens);
+      this.salvarCarrinhoVisitante(itens);
+      return;
+    }
 
     this.http.delete(
       `${this.apiUrl}/${usuarioId}/itens/${produto._id}`,
@@ -170,7 +264,11 @@ export class CarrinhoService {
   public limpar(): void {
     const usuarioId = this.obterUsuarioId();
 
-    if (!usuarioId) return;
+    if (!usuarioId) {
+      this.carrinho.set([]);
+      this.salvarCarrinhoVisitante([]);
+      return;
+    }
 
     this.http.delete(`${this.apiUrl}/${usuarioId}`).subscribe({
       next: () => this.carrinho.set([]),

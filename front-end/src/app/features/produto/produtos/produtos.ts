@@ -104,6 +104,7 @@ export class Produtos implements OnInit {
 
   produtoParaFavorito(produto: Produto): ProdutoLoja {
     return {
+      _id: produto._id,
       nome: produto.nome,
       categoria: produto.categoria,
       preco: produto.preco,
