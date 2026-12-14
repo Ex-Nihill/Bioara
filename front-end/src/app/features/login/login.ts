@@ -10,7 +10,8 @@ import { inject } from '@angular/core';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MatToolbarModule, RouterLink, MatButtonModule],
+  standalone: true,
+  imports: [ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -34,16 +35,72 @@ export class Login implements OnInit {
   setupForm(): void {
     this.formLogin = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
+      cpf: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
+      cep: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
+      endereco: ['', Validators.required],
       senha: ['', [Validators.required, Validators.minLength(6)]],
-    });
+      confirmarSenha: ['', Validators.required],
+    },
+    { validators: this.validarSenhasIguais },
+  );
 
-    this.formEsqueci = this.fb.group({
-      emailRecuperacao: ['', [Validators.required, Validators.email]],
-      novaSenha: ['', [Validators.required, Validators.minLength(6)]]
-    })
+  readonly formEsqueci = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    novaSenha: ['', [Validators.required, Validators.minLength(6)]],
+    confirmarNovaSenha: ['', Validators.required],
+  });
+
+  validarSenhasIguais(
+    control: AbstractControl,
+  ): ValidationErrors | null {
+    const senha = control.get('senha')?.value;
+    const confirmar = control.get('confirmarSenha')?.value;
+
+    if (!senha || !confirmar) return null;
+
+    return senha === confirmar ? null : { senhasDiferentes: true };
   }
-  ngOnInit(): void {
-    this.setupForm();
+
+  private obterUsuarios(): UsuarioBioara[] {
+    try {
+      return JSON.parse(
+        localStorage.getItem('usuarios') ?? '[]',
+      ) as UsuarioBioara[];
+    } catch {
+      return [];
+    }
+  }
+
+  private salvarUsuarios(usuarios: UsuarioBioara[]): void {
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+  }
+
+  campoLoginInvalido(campo: string): boolean {
+    const controle = this.formLogin.get(campo);
+    return !!controle && controle.invalid && controle.touched;
+  }
+
+  campoCadastroInvalido(campo: string): boolean {
+    const controle = this.formCadastro.get(campo);
+    return !!controle && controle.invalid && controle.touched;
+  }
+
+  campoEsqueciInvalido(campo: string): boolean {
+    const controle = this.formEsqueci.get(campo);
+    return !!controle && controle.invalid && controle.touched;
+  }
+
+  alternarModo(): void {
+    this.modoCadastro.update((valor) => !valor);
+    this.exibirEsqueciSenha.set(false);
+
+    this.erroLogin.set('');
+    this.erroCadastro.set('');
+    this.sucessoCadastro.set('');
+
+    this.formLogin.reset();
+    this.formCadastro.reset();
+    this.formEsqueci.reset();
   }
   
   
@@ -97,11 +154,43 @@ onSubmit(): void {
     this.sucessoEsqueci.set(false);
   }
 
-  voltarParaLogin(): void {
-    this.exibirEsqueciSenha.set(false);
-    this.erroLogin.set(false);
-    this.erroEsqueci.set(false);
-    this.sucessoEsqueci.set(false);
-    this.formLogin.reset();
+  recuperarSenha(): void {
+    this.erroEsqueci.set('');
+    this.sucessoEsqueci.set('');
+
+    if (this.formEsqueci.invalid) {
+      this.formEsqueci.markAllAsTouched();
+      return;
+    }
+
+    const dados = this.formEsqueci.getRawValue();
+
+    if (dados.novaSenha !== dados.confirmarNovaSenha) {
+      this.erroEsqueci.set('As senhas não coincidem.');
+      return;
+    }
+
+    const usuarios = this.obterUsuarios();
+
+    const indice = usuarios.findIndex(
+      (usuario) =>
+        usuario.email.toLowerCase() === dados.email!.trim().toLowerCase(),
+    );
+
+    if (indice === -1) {
+      this.erroEsqueci.set('E-mail não encontrado.');
+      return;
+    }
+
+    usuarios[indice] = {
+      ...usuarios[indice],
+      senha: dados.novaSenha!,
+    };
+
+    this.salvarUsuarios(usuarios);
+
+    this.sucessoEsqueci.set('Senha alterada com sucesso!');
+
+    this.formEsqueci.reset();
   }
 }
