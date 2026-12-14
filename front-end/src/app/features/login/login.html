@@ -162,17 +162,10 @@
               }
             </div>
 
-            @if (erroEsqueci()) {
-              <p class="message error-message">
-                {{ erroEsqueci() }}
-              </p>
-            }
-
-            @if (sucessoEsqueci()) {
-              <p class="message success-message">
-                {{ sucessoEsqueci() }}
-              </p>
-            }
+           <p class="erro">
+  A recuperação de senha ainda não está disponível.
+  Entre em contato com o suporte para alterar sua senha.
+</p>
 
             <button type="submit" class="auth-button">
               Alterar senha

@@ -17,6 +17,7 @@ export class Favoritos {
 
   adicionarAoCarrinho(produto: ProdutoLoja): void {
     this.carrinho.adicionarProduto({
+       _id: produto._id,
       nome: produto.nome,
       preco: produto.preco,
       imagem: produto.imagem,
