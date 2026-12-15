@@ -18,11 +18,13 @@ export class Login implements OnInit {
   private loginService = inject(LoginService);
   erroLogin = signal(false);
 
+
   //estrutura para modifivar senha
   
   exibirEsqueciSenha = signal(false);
   erroEsqueci = signal(false);
   sucessoEsqueci = signal(false);
+  modoCadastro = signal(false);
 
 
   formLogin!: FormGroup;
@@ -36,6 +38,8 @@ export class Login implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       senha: ['', [Validators.required, Validators.minLength(6)]],
     });
+    
+
 
     this.formEsqueci = this.fb.group({
       emailRecuperacao: ['', [Validators.required, Validators.email]],
