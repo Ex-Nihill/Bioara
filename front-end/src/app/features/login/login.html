@@ -12,7 +12,7 @@
       @if (!exibirEsqueciSenha()) {
         <form
           [formGroup]="formLogin"
-          (ngSubmit)="entrar()"
+          (ngSubmit)="onSubmit()"
           class="auth-form"
         >
           <div class="form-content">
@@ -37,7 +37,7 @@
                 autocomplete="email"
               />
 
-              @if (campoLoginInvalido('email')) {
+              @if (formLogin.get('email')?.invalid && formLogin.get('email')?.touched) {
                 <small class="field-error">
                   Informe um e-mail válido.
                 </small>
@@ -54,9 +54,9 @@
                 autocomplete="current-password"
               />
 
-              @if (campoLoginInvalido('senha')) {
+              @if (formLogin.get('senha')?.invalid && formLogin.get('senha')?.touched) {
                 <small class="field-error">
-                  Informe sua senha.
+                  Informe uma senha com pelo menos 6 caracteres.
                 </small>
               }
             </div>
@@ -64,14 +64,14 @@
             <button
               type="button"
               class="forgot-password"
-              (click)="abrirRecuperacao()"
+              (click)="abrirEsqueciSenha()"
             >
               Esqueceu sua senha?
             </button>
 
             @if (erroLogin()) {
               <p class="message error-message">
-                {{ erroLogin() }}
+                E-mail ou senha incorretos. Tente novamente.
               </p>
             }
 
@@ -81,25 +81,29 @@
 
             <p class="mobile-switch">
               Ainda não tem uma conta?
-              <button type="button" (click)="alternarModo()">
+
+              <button
+                type="button"
+                (click)="modoCadastro.set(true)"
+              >
                 Cadastre-se
               </button>
             </p>
 
           </div>
         </form>
+
       } @else {
 
         <!-- RECUPERAÇÃO DE SENHA -->
         <form
           [formGroup]="formEsqueci"
-          (ngSubmit)="recuperarSenha()"
+          (ngSubmit)="onModificarSenha()"
           class="auth-form recovery-form"
         >
           <div class="form-content">
 
             <div class="brand-mini">
-              <span class="brand-icon">B</span>
               <span>BIOARA</span>
             </div>
 
@@ -111,15 +115,16 @@
 
             <div class="input-group">
               <label for="recovery-email">E-mail cadastrado</label>
+
               <input
                 id="recovery-email"
                 type="email"
-                formControlName="email"
+                formControlName="emailRecuperacao"
                 placeholder="Digite seu e-mail"
                 autocomplete="email"
               />
 
-              @if (campoEsqueciInvalido('email')) {
+              @if (formEsqueci.get('emailRecuperacao')?.invalid && formEsqueci.get('emailRecuperacao')?.touched) {
                 <small class="field-error">
                   Informe um e-mail válido.
                 </small>
@@ -128,6 +133,7 @@
 
             <div class="input-group">
               <label for="nova-senha">Nova senha</label>
+
               <input
                 id="nova-senha"
                 type="password"
@@ -136,36 +142,17 @@
                 autocomplete="new-password"
               />
 
-              @if (campoEsqueciInvalido('novaSenha')) {
+              @if (formEsqueci.get('novaSenha')?.invalid && formEsqueci.get('novaSenha')?.touched) {
                 <small class="field-error">
                   A senha precisa ter pelo menos 6 caracteres.
                 </small>
               }
             </div>
 
-            <div class="input-group">
-              <label for="confirmar-nova-senha">
-                Confirmar nova senha
-              </label>
-              <input
-                id="confirmar-nova-senha"
-                type="password"
-                formControlName="confirmarNovaSenha"
-                placeholder="Repita sua nova senha"
-                autocomplete="new-password"
-              />
-
-              @if (campoEsqueciInvalido('confirmarNovaSenha')) {
-                <small class="field-error">
-                  Confirme sua nova senha.
-                </small>
-              }
-            </div>
-
-           <p class="erro">
-  A recuperação de senha ainda não está disponível.
-  Entre em contato com o suporte para alterar sua senha.
-</p>
+            <p class="erro">
+              A recuperação de senha ainda não está disponível.
+              Entre em contato com o suporte para alterar sua senha.
+            </p>
 
             <button type="submit" class="auth-button">
               Alterar senha
@@ -174,7 +161,7 @@
             <button
               type="button"
               class="back-button"
-              (click)="voltarLogin()"
+              (click)="voltarParaLogin()"
             >
               Voltar para o login
             </button>
@@ -187,10 +174,10 @@
 
     <!-- CADASTRO -->
     <div class="form-container register-container">
+
       <form
-        [formGroup]="formCadastro"
-        (ngSubmit)="cadastrar()"
         class="auth-form register-form"
+        (submit)="$event.preventDefault()"
       >
         <div class="form-content">
 
@@ -211,16 +198,9 @@
               <input
                 id="cadastro-nome"
                 type="text"
-                formControlName="nome"
                 placeholder="Seu nome"
                 autocomplete="name"
               />
-
-              @if (campoCadastroInvalido('nome')) {
-                <small class="field-error">
-                  Informe seu nome completo.
-                </small>
-              }
             </div>
 
             <div class="input-group">
@@ -228,16 +208,9 @@
               <input
                 id="cadastro-email"
                 type="email"
-                formControlName="email"
                 placeholder="seuemail@exemplo.com"
                 autocomplete="email"
               />
-
-              @if (campoCadastroInvalido('email')) {
-                <small class="field-error">
-                  Informe um e-mail válido.
-                </small>
-              }
             </div>
 
             <div class="input-group">
@@ -245,17 +218,10 @@
               <input
                 id="cadastro-cpf"
                 type="text"
-                formControlName="cpf"
                 placeholder="Somente números"
                 maxlength="11"
                 inputmode="numeric"
               />
-
-              @if (campoCadastroInvalido('cpf')) {
-                <small class="field-error">
-                  Informe os 11 números do CPF.
-                </small>
-              }
             </div>
 
             <div class="input-group">
@@ -263,17 +229,10 @@
               <input
                 id="cadastro-cep"
                 type="text"
-                formControlName="cep"
                 placeholder="Somente números"
                 maxlength="8"
                 inputmode="numeric"
               />
-
-              @if (campoCadastroInvalido('cep')) {
-                <small class="field-error">
-                  Informe os 8 números do CEP.
-                </small>
-              }
             </div>
 
             <div class="input-group full-width">
@@ -281,16 +240,9 @@
               <input
                 id="cadastro-endereco"
                 type="text"
-                formControlName="endereco"
                 placeholder="Rua, número, bairro e cidade"
                 autocomplete="street-address"
               />
-
-              @if (campoCadastroInvalido('endereco')) {
-                <small class="field-error">
-                  Informe seu endereço.
-                </small>
-              }
             </div>
 
             <div class="input-group">
@@ -298,16 +250,9 @@
               <input
                 id="cadastro-senha"
                 type="password"
-                formControlName="senha"
                 placeholder="Mínimo de 6 caracteres"
                 autocomplete="new-password"
               />
-
-              @if (campoCadastroInvalido('senha')) {
-                <small class="field-error">
-                  A senha deve ter pelo menos 6 caracteres.
-                </small>
-              }
             </div>
 
             <div class="input-group">
@@ -315,54 +260,31 @@
               <input
                 id="cadastro-confirmar"
                 type="password"
-                formControlName="confirmarSenha"
                 placeholder="Repita sua senha"
                 autocomplete="new-password"
               />
-
-              @if (campoCadastroInvalido('confirmarSenha')) {
-                <small class="field-error">
-                  Confirme sua senha.
-                </small>
-              }
             </div>
 
           </div>
 
-          @if (
-            formCadastro.errors?.['senhasDiferentes'] &&
-            formCadastro.get('confirmarSenha')?.touched
-          ) {
-            <p class="message error-message">
-              As senhas não coincidem.
-            </p>
-          }
-
-          @if (erroCadastro()) {
-            <p class="message error-message">
-              {{ erroCadastro() }}
-            </p>
-          }
-
-          @if (sucessoCadastro()) {
-            <p class="message success-message">
-              {{ sucessoCadastro() }}
-            </p>
-          }
-
-          <button type="submit" class="auth-button">
+          <button type="button" class="auth-button" disabled>
             Criar minha conta
           </button>
 
           <p class="mobile-switch">
             Já possui uma conta?
-            <button type="button" (click)="alternarModo()">
+
+            <button
+              type="button"
+              (click)="modoCadastro.set(false)"
+            >
               Entrar
             </button>
           </p>
 
         </div>
       </form>
+
     </div>
 
     <!-- PAINEL ANIMADO -->
@@ -370,6 +292,7 @@
       <div class="overlay">
 
         <div class="overlay-panel overlay-left">
+
           <div class="overlay-content">
             <span class="overlay-symbol">✳</span>
 
@@ -387,14 +310,16 @@
             <button
               type="button"
               class="overlay-button"
-              (click)="alternarModo()"
+              (click)="modoCadastro.set(false)"
             >
               Entrar
             </button>
           </div>
+
         </div>
 
         <div class="overlay-panel overlay-right">
+
           <div class="overlay-content">
             <span class="overlay-symbol">✳</span>
 
@@ -412,11 +337,12 @@
             <button
               type="button"
               class="overlay-button"
-              (click)="alternarModo()"
+              (click)="modoCadastro.set(true)"
             >
               Criar conta
             </button>
           </div>
+
         </div>
 
       </div>
