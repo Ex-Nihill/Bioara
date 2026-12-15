@@ -17,6 +17,8 @@ export class Compra implements OnDestroy {
   readonly carrinhoFacade = inject(CarrinhoFacade);
   private readonly pedidosService = inject(PedidosService);
   readonly pedidoConfirmado = signal(false);
+  readonly carregando = signal(false);
+readonly mensagemErro = signal('');
   private redirecionamentoId?: ReturnType<typeof setTimeout>;
 
   readonly formularioCompra = this.formBuilder.group({
@@ -35,18 +37,79 @@ export class Compra implements OnDestroy {
     cvv: [''],
   });
 
-  finalizarCompra(): void {
-    if (this.pedidoConfirmado()) {
+  
+finalizarCompra(): void {
+  if (this.pedidoConfirmado() || this.carregando()) {
+    return;
+  }
+
+  if (this.formularioCompra.invalid) {
+    this.formularioCompra.markAllAsTouched();
+    return;
+  }
+
+  const usuarioLogado = localStorage.getItem('usuarioLogado');
+
+  if (!usuarioLogado) {
+    this.mensagemErro.set('Você precisa estar logado para finalizar a compra.');
+    return;
+  }
+
+  let usuarioId: string;
+
+  try {
+    const usuario = JSON.parse(usuarioLogado) as { _id?: string };
+    usuarioId = usuario._id ?? '';
+
+    if (!usuarioId) {
+      this.mensagemErro.set('Não foi possível identificar seu usuário.');
       return;
     }
-
-    this.pedidosService.registrarCompra(this.carrinhoFacade.itens());
-    this.carrinhoFacade.limparCarrinho();
-    this.pedidoConfirmado.set(true);
-    this.redirecionamentoId = setTimeout(() => {
-      void this.router.navigateByUrl('/');
-    }, 3000);
+  } catch {
+    this.mensagemErro.set('Não foi possível identificar seu usuário.');
+    return;
   }
+
+  const dadosFormulario = this.formularioCompra.getRawValue();
+
+  const enderecoEntrega = [
+    dadosFormulario.endereco,
+    dadosFormulario.numero,
+    dadosFormulario.complemento,
+    dadosFormulario.bairro,
+    dadosFormulario.cidade,
+    dadosFormulario.estado,
+    `CEP: ${dadosFormulario.cep}`,
+  ].filter(Boolean).join(', ');
+
+  const dadosPedido = {
+    enderecoEntrega,
+    formaPagamento: dadosFormulario.pagamento ?? 'pix',
+  };
+
+  this.carregando.set(true);
+  this.mensagemErro.set('');
+
+  this.pedidosService.registrarCompra(usuarioId, dadosPedido).subscribe({
+    next: () => {
+      this.carrinhoFacade.carregarCarrinhoDoUsuarioAtual();
+      this.pedidoConfirmado.set(true);
+      this.carregando.set(false);
+
+      this.redirecionamentoId = setTimeout(() => {
+        void this.router.navigateByUrl('/');
+      }, 3000);
+    },
+    error: (erro) => {
+      console.error('Erro ao finalizar compra:', erro);
+      this.mensagemErro.set(
+        erro.error?.message ?? 'Não foi possível finalizar seu pedido.',
+      );
+      this.carregando.set(false);
+    },
+  });
+}
+
 
   ngOnDestroy(): void {
     if (this.redirecionamentoId) {

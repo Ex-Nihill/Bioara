@@ -1,50 +1,72 @@
 
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { ProdutoLoja } from '../models/produto-loja';
 
 @Injectable({ providedIn: 'root' })
 export class FavoritosService {
-
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'http://localhost:3000/usuarios/:id/favoritos';
+  private readonly apiUrl = 'http://localhost:3000/usuarios';
 
-  private readonly chaveBase = 'bioara-favoritos';
-  private readonly lista = signal<ProdutoLoja[]>(this.carregar());
+  private readonly lista = signal<ProdutoLoja[]>([]);
   readonly favoritos = this.lista.asReadonly();
 
+  private obterUsuarioId(): string | null {
+    const usuarioLogado = localStorage.getItem('usuarioLogado');
+
+    if (!usuarioLogado) return null;
+
+    try {
+      const usuario = JSON.parse(usuarioLogado) as { _id?: string };
+      return usuario._id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  carregarFavoritos(): void {
+    const usuarioId = this.obterUsuarioId();
+
+    if (!usuarioId) {
+      this.lista.set([]);
+      return;
+    }
+
+    this.http.get<ProdutoLoja[]>(
+      `${this.apiUrl}/${usuarioId}/favoritos`
+    ).subscribe({
+      next: (resposta) => this.lista.set(resposta),
+      error: (erro) => console.error('Erro ao carregar favoritos:', erro),
+    });
+  }
+
   estaFavorito(produto: ProdutoLoja): boolean {
-    return this.lista().some((item) => item.nome === produto.nome && item.imagem === produto.imagem && item.preco === produto.preco);
+    return this.lista().some((item) => item._id === produto._id);
   }
 
   alternar(produto: ProdutoLoja): void {
-    if (this.estaFavorito(produto)) {
-      this.lista.update((itens) => itens.filter((item) => !(item.nome === produto.nome && item.imagem === produto.imagem && item.preco === produto.preco)));
-    } else {
-      this.lista.update((itens) => [...itens, produto]);
+    const usuarioId = this.obterUsuarioId();
+
+    if (!usuarioId) {
+      console.error('É necessário estar logado para favoritar produtos.');
+      console.log('ID do usuário:', usuarioId);
+console.log('ID do produto:', produto._id);
+      return;
     }
-    this.salvar();
+
+    this.http.patch<ProdutoLoja[]>(
+      `${this.apiUrl}/${usuarioId}/favoritos/${produto._id}`,
+      {}
+    ).subscribe({
+      next: (resposta) => this.lista.set(resposta),
+      error: (erro) => console.error('Erro ao atualizar favorito:', erro),
+    });
   }
 
   remover(produto: ProdutoLoja): void {
-    this.lista.update((itens) => itens.filter((item) => !(item.nome === produto.nome && item.imagem === produto.imagem && item.preco === produto.preco)));
-    this.salvar();
-  }
-
-  private chaveUsuario(): string {
-    return this.chaveBase;
-  }
-
-  private carregar(): ProdutoLoja[] {
-    if (typeof localStorage === 'undefined') return [];
-    try {
-      return JSON.parse(localStorage.getItem(this.chaveUsuario()) ?? '[]') as ProdutoLoja[];
-    } catch {
-      return [];
+    if (this.estaFavorito(produto)) {
+      this.alternar(produto);
     }
-  }
-
-  private salvar(): void {
-    localStorage.setItem(this.chaveUsuario(), JSON.stringify(this.lista()));
   }
 }

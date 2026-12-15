@@ -29,7 +29,12 @@ export class Produtos implements OnInit {
   private router = inject(Router);
 
   private produtosService = inject(ProdutosService);
- ngOnInit(): void {
+ 
+ngOnInit(): void {
+  // Carrega os favoritos do usuário conectado
+  this.favoritosService.carregarFavoritos();
+
+  // Carrega os produtos do banco de dados
   this.produtosService.listarProdutos().subscribe({
     next: (produtos) => {
       this.produtos = produtos.filter((produto) => produto.ativo);
@@ -42,6 +47,7 @@ export class Produtos implements OnInit {
     },
   });
 }
+
   constructor(rota: ActivatedRoute) {
     this.paginaPromocoes = rota.snapshot.data['promocoes'] === true;
   }
@@ -115,6 +121,8 @@ export class Produtos implements OnInit {
 
   alternarFavorito(produto: Produto, evento?: Event): void {
     evento?.stopPropagation();
+     console.log('ID do produto:', produto._id);
+  console.log('Produto completo:', produto);
     this.favoritosService.alternar(this.produtoParaFavorito(produto));
   }
 

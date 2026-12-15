@@ -29,20 +29,25 @@ export class ProdutosHome implements OnInit {
     this.paginaPromocoes = rota.snapshot.data['promocoes'] === true;
   }
 
-  ngOnInit(): void {
-    this.produtosService.listarProdutos().subscribe({
-      next: (produtos) => {
-        this.produtos = produtos.filter((produto) => produto.ativo);
+  
+ngOnInit(): void {
+  // Carrega os favoritos do usuário conectado
+  this.favoritosService.carregarFavoritos();
 
-        this.cdr.detectChanges();
+  // Carrega os produtos do banco de dados
+  this.produtosService.listarProdutos().subscribe({
+    next: (produtos) => {
+      this.produtos = produtos.filter((produto) => produto.ativo);
 
-        console.log('Produtos da página inicial:', this.produtos);
-      },
-      error: (erro) => {
-        console.error('Erro ao buscar produtos:', erro);
-      },
-    });
-  }
+      this.cdr.detectChanges();
+
+      console.log('Produtos da página inicial:', this.produtos);
+    },
+    error: (erro) => {
+      console.error('Erro ao buscar produtos:', erro);
+    },
+  });
+}
 
   produtos: Produto[] = [];
 

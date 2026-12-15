@@ -114,14 +114,20 @@ export class PedidosService {
     return pedido;
   }
 
-  async listarPedidos(usuarioId: string) {
-    this.validarId(usuarioId);
+  
+async listarPedidos(usuarioId: string) {
+  this.validarId(usuarioId);
 
-    return await this.pedidosModel
-      .find({ usuario: usuarioId })
-      .sort({ createdAt: -1 })
-      .exec();
-  }
+  return await this.pedidosModel
+    .find({ usuario: usuarioId })
+    .populate({
+      path: 'itens.produto',
+      select: 'imagem descricao',
+    })
+    .sort({ createdAt: -1 })
+    .exec();
+}
+
 
   async buscarPedido(pedidoId: string) {
     this.validarId(pedidoId);

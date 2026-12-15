@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 import { Produtos } from '../../../produtos/schema/produtos.schema.js';
 
 export type UsuariosDocument = HydratedDocument<Usuarios>;
@@ -29,8 +29,11 @@ export class Usuarios {
   @Prop({ required: true, trim: true })
   cep: string;
 
-  @Prop({ required: false, default: [] })
-  favoritos: string[];
+ @Prop({
+  type: [{ type: Types.ObjectId, ref: Produtos.name }],
+  default: [],
+})
+favoritos: Types.ObjectId[];
 
   @Prop({
     required: true,

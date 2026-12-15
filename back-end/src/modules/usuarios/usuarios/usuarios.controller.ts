@@ -3,7 +3,7 @@ import { Body, Controller, Get, Post, Param, Patch } from '@nestjs/common';
 import { UsuariosService } from './usuarios.service.js';
 import { CreateUsuariosDto } from './dto/create-usuarios.dto.js';
 import { UpdateUsuariosDto } from './dto/update-usuarios.dto.js';
-import { get } from 'node:http';
+
 @Controller('usuarios')
 export class UsuariosController {
   constructor(private readonly usuariosService: UsuariosService) {}
@@ -28,7 +28,7 @@ export class UsuariosController {
   atualizar(@Param('id') id: string, @Body() dadosUsuario: UpdateUsuariosDto) {
     return this.usuariosService.update(id, dadosUsuario);
   }
-  @Patch('alternar-favoritos/:produtoId/:usuarioId')
+  @Patch(':id/favoritos/:produtoId')
   alternarFavoritos(
     @Param('produtoId') produtoId: string,
     @Param('usuarioId') usuaroId: string,

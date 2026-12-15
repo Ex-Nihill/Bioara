@@ -2,10 +2,11 @@ import {
   Injectable,
   ConflictException,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 
 import { Usuarios } from './schemas/usuarios.schema.js';
@@ -113,30 +114,67 @@ export class UsuariosService {
       .exec();
   }
 
+ 
+  // ADICIONAR OU REMOVER FAVORITO
   async alternarFavorito(produtoId: string, usuarioId: string) {
-    const usuario = await this.usuarioModel.findById(usuarioId);
-    if (!usuario) throw new NotFoundException('Usuario não encontrado');
+    
+    console.log('ID recebido do usuário:', usuarioId);
+console.log('ID recebido do produto:', produtoId);
 
-    const { favoritos } = usuario;
-
-    const temFavorito = favoritos.find((f) => f === produtoId);
-    let newFavorito = favoritos;
-    if (temFavorito) {
-      newFavorito = favoritos.filter((item) => item !== produtoId);
-    } else {
-      newFavorito.push(produtoId);
+console.log('Usuário válido:', Types.ObjectId.isValid(usuarioId));
+console.log('Produto válido:', Types.ObjectId.isValid(produtoId));
+    
+    
+    if (
+      !Types.ObjectId.isValid(usuarioId) ||
+      !Types.ObjectId.isValid(produtoId)
+    ) {
+      throw new BadRequestException('ID inválido.');
     }
-    usuario.favoritos = newFavorito;
-    return await this.update(usuarioId, usuario);
-  }
 
-  async buscarFavoritos (id : string){
-    const usuarios = await this.usuarioModel.findById(id);
-    if (!usuarios) {
+    const usuario = await this.usuarioModel
+      .findById(usuarioId)
+      .exec();
+
+    if (!usuario) {
       throw new NotFoundException('Usuário não encontrado.');
     }
 
-    return usuarios.favoritos;
+    const jaFavoritado = usuario.favoritos.some(
+      (id) => id.toString() === produtoId,
+    );
+
+    const atualizacao = jaFavoritado
+      ? { $pull: { favoritos: new Types.ObjectId(produtoId) } }
+      : { $addToSet: { favoritos: new Types.ObjectId(produtoId) } };
+
+    const usuarioAtualizado = await this.usuarioModel
+      .findByIdAndUpdate(usuarioId, atualizacao, {
+        new: true,
+      })
+      .populate('favoritos', 'nome imagem preco descricao')
+      .exec();
+
+    return usuarioAtualizado?.favoritos ?? [];
   }
+
+  // BUSCAR FAVORITOS DO USUÁRIO
+  async buscarFavoritos(id: string) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('ID inválido.');
+    }
+
+    const usuario = await this.usuarioModel
+      .findById(id)
+      .populate('favoritos', 'nome imagem preco descricao')
+      .exec();
+
+    if (!usuario) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    return usuario.favoritos;
+  }
+
 
 }
