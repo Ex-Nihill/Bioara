@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -38,103 +37,132 @@ export class PedidosService {
       formaPagamento: string;
     },
   ) {
-    this.validarId(usuarioId);
+    const session = await this.pedidosModel.db.startSession();
 
-    if (!dados.enderecoEntrega?.trim()) {
-      throw new BadRequestException(
-        'O endereço de entrega é obrigatório.',
-      );
-    }
+    session.startTransaction();
 
-    if (!dados.formaPagamento?.trim()) {
-      throw new BadRequestException(
-        'A forma de pagamento é obrigatória.',
-      );
-    }
+    try {
+      this.validarId(usuarioId);
 
-    const carrinho = await this.carrinhoModel
-      .findOne({ usuario: usuarioId })
-      .exec();
+      if (!dados.enderecoEntrega?.trim()) {
+        throw new BadRequestException('O endereço de entrega é obrigatório.');
+      }
 
-    if (!carrinho || carrinho.itens.length === 0) {
-      throw new BadRequestException(
-        'O carrinho está vazio.',
-      );
-    }
+      if (!dados.formaPagamento?.trim()) {
+        throw new BadRequestException('A forma de pagamento é obrigatória.');
+      }
 
-    const itens = [];
-
-    for (const item of carrinho.itens) {
-      const produto = await this.produtoModel
-        .findById(item.produto)
+      const carrinho = await this.carrinhoModel
+        .findOne({ usuario: usuarioId })
+        .session(session)
         .exec();
 
-      if (!produto || !produto.ativo) {
-        throw new NotFoundException(
-          'Um dos produtos do carrinho não está disponível.',
-        );
+      if (!carrinho || carrinho.itens.length === 0) {
+        throw new BadRequestException('O carrinho está vazio.');
       }
 
-      if (item.quantidade > produto.estoque) {
-        throw new BadRequestException(
-          `Estoque insuficiente para o produto ${produto.nome}.`,
-        );
+      const itens = [];
+
+      for (const item of carrinho.itens) {
+        const produto = await this.produtoModel
+          .findById(item.produto)
+          .session(session)
+          .exec();
+
+        if (!produto || !produto.ativo) {
+          throw new NotFoundException(
+            'Um dos produtos do carrinho não está disponível.',
+          );
+        }
+
+        if (item.quantidade > produto.estoque) {
+          throw new BadRequestException(
+            `Estoque insuficiente para o produto ${produto.nome}.`,
+          );
+        }
+
+        const produtoAtualizado = await this.produtoModel
+          .findOneAndUpdate(
+            {
+              _id: produto._id,
+              estoque: { $gte: item.quantidade },
+            },
+            {
+              $inc: { estoque: -item.quantidade },
+            },
+            { new: true, session },
+          )
+          .exec();
+
+        if (!produtoAtualizado) {
+          throw new BadRequestException(
+            `Estoque insuficiente para o produto ${produto.nome}.`,
+          );
+        }
+
+        const subtotal = Math.round(item.preco * item.quantidade * 100) / 100;
+
+        itens.push({
+          produto: item.produto,
+          nome: produto.nome,
+          preco: item.preco,
+          quantidade: item.quantidade,
+          subtotal,
+        });
       }
 
-      const subtotal =
-        Math.round(item.preco * item.quantidade * 100) / 100;
+      const valorTotal =
+        Math.round(
+          itens.reduce((total, item) => total + item.subtotal, 0) * 100,
+        ) / 100;
 
-      itens.push({
-        produto: item.produto,
-        nome: produto.nome,
-        preco: item.preco,
-        quantidade: item.quantidade,
-        subtotal,
-      });
+      const pedido = new this.pedidosModel({
+  usuario: usuarioId,
+  itens,
+  valorTotal,
+  enderecoEntrega: dados.enderecoEntrega.trim(),
+  formaPagamento: dados.formaPagamento.trim(),
+  status: 'pendente',
+});
+
+await pedido.save({ session });
+
+      carrinho.itens = [];
+      carrinho.valorTotal = 0;
+
+      await carrinho.save({ session });
+
+      // Confirma todas as operações da compra.
+      await session.commitTransaction();
+
+      return pedido;
+    } catch (erro) {
+      // Desfaz as alterações se alguma operação falhar.
+      await session.abortTransaction();
+      throw erro;
+    } finally {
+      // Encerra a sessão, independentemente do resultado.
+      await session.endSession();
     }
-
-    const valorTotal = Math.round(
-      itens.reduce((total, item) => total + item.subtotal, 0) * 100,
-    ) / 100;
-
-    const pedido = await this.pedidosModel.create({
-      usuario: usuarioId,
-      itens,
-      valorTotal,
-      enderecoEntrega: dados.enderecoEntrega.trim(),
-      formaPagamento: dados.formaPagamento.trim(),
-      status: 'pendente',
-    });
-
-    carrinho.itens = [];
-    carrinho.valorTotal = 0;
-
-    await carrinho.save();
-
-    return pedido;
   }
 
-  
-async listarPedidos(usuarioId: string) {
-  this.validarId(usuarioId);
+  async listarPedidos(usuarioId: string) {
+    this.validarId(usuarioId);
 
-  return await this.pedidosModel
-    .find({ usuario: usuarioId })
-    .populate({
-      path: 'itens.produto',
-      select: 'imagem descricao',
-    })
-    .sort({ createdAt: -1 })
-    .exec();
-}
-
+    return await this.pedidosModel
+      .find({ usuario: usuarioId })
+      .populate({
+        path: 'itens.produto',
+        select: 'imagem descricao',
+      })
+      .sort({ createdAt: -1 })
+      .exec();
+  }
 
   async buscarPedido(pedidoId: string) {
     this.validarId(pedidoId);
 
-    const pedido = await this.pedidosModel
-      .findById(pedidoId)
-      .exec();
+    const pedido = await this.pedidosModel.findById(pedidoId).exec();
 
     if (!pedido) {
       throw new NotFoundException('Pedido não encontrado.');
@@ -143,10 +171,7 @@ async listarPedidos(usuarioId: string) {
     return pedido;
   }
 
-  async atualizarStatus(
-    pedidoId: string,
-    status: string,
-  ) {
+  async atualizarStatus(pedidoId: string, status: string) {
     this.validarId(pedidoId);
 
     const statusPermitidos = [
@@ -179,9 +204,7 @@ async listarPedidos(usuarioId: string) {
   async cancelarPedido(pedidoId: string) {
     this.validarId(pedidoId);
 
-    const pedido = await this.pedidosModel
-      .findById(pedidoId)
-      .exec();
+    const pedido = await this.pedidosModel.findById(pedidoId).exec();
 
     if (!pedido) {
       throw new NotFoundException('Pedido não encontrado.');
