@@ -28,13 +28,16 @@ export class UsuariosController {
   atualizar(@Param('id') id: string, @Body() dadosUsuario: UpdateUsuariosDto) {
     return this.usuariosService.update(id, dadosUsuario);
   }
-  @Patch(':id/favoritos/:produtoId')
-  alternarFavoritos(
-    @Param('produtoId') produtoId: string,
-    @Param('usuarioId') usuaroId: string,
-  ) {
-    return this.usuariosService.alternarFavorito(produtoId, usuaroId);
-  }
+ @Patch(':id/favoritos/:produtoId')
+alternarFavoritos(
+  @Param('id') usuarioId: string,
+  @Param('produtoId') produtoId: string,
+) {
+  return this.usuariosService.alternarFavorito(
+    produtoId,
+    usuarioId,
+  );
+}
 
   @Get(':id/favoritos')
   buscarFavoritos(@Param('id') id: string){
