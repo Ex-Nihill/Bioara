@@ -19,7 +19,7 @@
         <article class="pedido-card">
           <header class="pedido-topo">
             <div><p class="categoria-favorito">Pedido {{ pedido.id }}</p><h2>{{ pedido.status }}</h2></div>
-            <strong class="total-pedido">{{ formatarPreco(pedido.total) }}</strong>
+            <strong class="total-pedido">{{ pedido.total | formatarDinheiro }}</strong>
           </header>
           <div class="datas-pedido">
             <p><span>Data da compra</span><strong>{{ formatarData(pedido.dataCompra) }}</strong></p>
@@ -30,7 +30,7 @@
               <article class="item-pedido">
                 <img [src]="item.imagem" [alt]="item.nome" />
                 <div class="detalhes-item"><h3>{{ item.nome }}</h3><p>{{ item.descricao }}</p><small>Quantidade: {{ item.quantidade }}</small></div>
-                <strong>{{ formatarPreco(item.preco * item.quantidade) }}</strong>
+                <strong>{{ item.preco * item.quantidade | formatarDinheiro }}</strong>
               </article>
             }
           </div>

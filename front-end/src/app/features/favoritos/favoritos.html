@@ -22,7 +22,7 @@
             <p class="categoria-favorito">{{ produto.categoria }}</p>
             <h2>{{ produto.nome }}</h2>
             <p class="descricao-favorito">{{ produto.descricao }}</p>
-            <strong>{{ produto.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}</strong>
+            <strong>{{ produto.preco | formatarDinheiro }}</strong>
             <div class="acoes-favorito">
               <button class="botao-bioara" type="button" (click)="adicionarAoCarrinho(produto)">Adicionar ao carrinho</button>
               <button class="remover-favorito" type="button" (click)="favoritosService.remover(produto)" aria-label="Remover dos favoritos">♥ Remover</button>

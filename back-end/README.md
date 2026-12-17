@@ -31,6 +31,12 @@
 $ npm install
 ```
 
+## API documentation
+
+Start the backend in development mode with `npm run start:dev`, then open
+`http://localhost:3000/api` to browse and try the documented endpoints.
+Request bodies and field validation are described in the Swagger UI.
+
 ## Compile and run the project
 
 ```bash

@@ -82,7 +82,12 @@
 				<div class="linha-resumo"><span>Subtotal</span><strong>R$ {{ carrinhoFacade.total().toFixed(2) }}</strong></div>
 				<div class="linha-resumo"><span>Entrega</span><strong class="entrega-gratis">Grátis</strong></div>
 				<div class="total-resumo"><span>Total</span><strong>R$ {{ carrinhoFacade.total().toFixed(2) }}</strong></div>
-				<button class="botao botao-principal botao-finalizar" type="submit">Confirmar pedido</button>
+				@if (mensagemErro()) {
+					<p class="erro-compra" role="alert">{{ mensagemErro() }}</p>
+				}
+				<button class="botao botao-principal botao-finalizar" type="submit" [disabled]="carregando()">
+					{{ carregando() ? 'Processando pedido...' : 'Confirmar pedido' }}
+				</button>
 				<p class="aviso-seguranca">🔒 Seus dados são protegidos e usados apenas para processar esta compra.</p>
 			</aside>
 		</form>

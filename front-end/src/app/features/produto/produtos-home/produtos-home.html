@@ -1,7 +1,7 @@
 <section class="content-section popular-section" aria-labelledby="populares-title">
   <h2 id="populares-title">{{ paginaPromocoes ? 'Ofertas imperdíveis' : 'Produtos populares' }}</h2>
   <div class="product-grid">
-    @for (produto of produtosExibidos; track produto.nome) {
+    @for (produto of produtosExibidos; track produto._id) {
       <article class="product-card" (click)="abrirDetalhes(produto)">
         <a class="offer-tag" routerLink="/promocoes">Oferta imperdível!</a>
         <button
@@ -19,8 +19,8 @@
             <span class="stars">{{ obterEstrelas(produto.avaliacao) }}</span>
             <span class="rating-value">{{ produto.avaliacao }}</span>
           </div>
-          <s class="original-price">{{ produto.precoOriginal }}</s>
-          <strong>{{ produto.preco }}</strong>
+          <s class="original-price">{{ produto.precoOriginal | formatarDinheiro }}</s>
+          <strong>{{ produto.preco | formatarDinheiro }}</strong>
         </div>
         <button
           class="add-to-cart-button"
@@ -78,9 +78,9 @@
         <div class="modal-price-row">
           <div>
             <span class="modal-label">Por apenas</span>
-            <strong>{{ produtoSelecionado.preco }}</strong>
+            <strong>{{ produtoSelecionado.preco | formatarDinheiro }}</strong>
           </div>
-          <span class="modal-original">{{ produtoSelecionado.precoOriginal }}</span>
+          <span class="modal-original">{{ produtoSelecionado.precoOriginal | formatarDinheiro }}</span>
         </div>
         <button
           type="button"

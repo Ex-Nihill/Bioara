@@ -54,7 +54,9 @@ input:focus { border-color: #6d9f86; box-shadow: 0 0 0 3px rgba(109, 159, 134, .
 .botao-principal:hover { background: #57856e; }
 .botao-finalizar { background: #4e311f; }
 .botao-finalizar:hover { background: #3b2a1d; }
+.botao-finalizar:disabled { cursor: wait; opacity: .7; }
 .botao-finalizar { width: 100%; margin-top: 1.5rem; }
+.erro-compra { color: #a32626; font-size: .9rem; margin: 1rem 0 0; }
 .aviso-seguranca { margin: 1rem 0 0; color: #806a58; font-size: .75rem; line-height: 1.45; text-align: center; }
 .compra-sucesso, .compra-vazia { max-width: 620px; margin: 4rem auto; padding: 3.5rem 2rem; text-align: center; }
 .compra-sucesso h1, .compra-vazia h1 { margin-bottom: .75rem; }

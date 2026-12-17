@@ -47,6 +47,7 @@ export const routes: Routes = [
   },
   {
     path: 'cadastro',
-    loadComponent: () => import('./features/cadastro/cadastro').then((m) => m.Cadastro),
+    loadComponent: () => import('./features/login/login').then((m) => m.Login),
+    data: { modoCadastro: true },
   },
 ];
