@@ -1,0 +1,400 @@
+
+<main class="auth-page">
+  <section
+    class="auth-container"
+    [class.right-panel-active]="modoCadastro()"
+    [class.recovery-active]="exibirEsqueciSenha()"
+  >
+
+    <!-- LOGIN -->
+    <div class="form-container login-container">
+
+      @if (!exibirEsqueciSenha()) {
+        <form
+          [formGroup]="formLogin"
+          (ngSubmit)="onSubmit()"
+          class="auth-form"
+        >
+          <div class="form-content">
+
+            <div class="brand-mini">
+              <span>BIOARA</span>
+            </div>
+
+            <h1>Bem-vindo de volta!</h1>
+
+            <p class="form-description">
+              Entre na sua conta e continue sua jornada de autocuidado.
+            </p>
+
+            @if (cadastroSucesso()) {
+              <p class="message success-message" role="status">
+                Conta criada com sucesso. Entre com seu e-mail e senha.
+              </p>
+            }
+
+            <div class="input-group">
+              <label for="login-email">E-mail</label>
+              <input
+                id="login-email"
+                type="email"
+                formControlName="email"
+                placeholder="Digite seu e-mail"
+                autocomplete="email"
+              />
+
+              @if (formLogin.get('email')?.invalid && formLogin.get('email')?.touched) {
+                <small class="field-error">
+                  Informe um e-mail válido.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="login-senha">Senha</label>
+              <input
+                id="login-senha"
+                type="password"
+                formControlName="senha"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+              />
+
+              @if (formLogin.get('senha')?.invalid && formLogin.get('senha')?.touched) {
+                <small class="field-error">
+                  Informe uma senha com pelo menos 6 caracteres.
+                </small>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="forgot-password"
+              (click)="abrirEsqueciSenha()"
+            >
+              Esqueceu sua senha?
+            </button>
+
+            @if (erroLogin()) {
+              <p class="message error-message">
+                E-mail ou senha incorretos. Tente novamente.
+              </p>
+            }
+
+            <button type="submit" class="auth-button">
+              Entrar na conta
+            </button>
+
+            <p class="mobile-switch">
+              Ainda não tem uma conta?
+
+              <button
+                type="button"
+                (click)="modoCadastro.set(true)"
+              >
+                Cadastre-se
+              </button>
+            </p>
+
+          </div>
+        </form>
+
+      } @else {
+
+        <!-- RECUPERAÇÃO DE SENHA -->
+        <form
+          [formGroup]="formEsqueci"
+          (ngSubmit)="onModificarSenha()"
+          class="auth-form recovery-form"
+        >
+          <div class="form-content">
+
+            <div class="brand-mini">
+              <span>BIOARA</span>
+            </div>
+
+            <h1>Recuperar senha</h1>
+
+            <p class="form-description">
+              Informe seu e-mail e escolha uma nova senha.
+            </p>
+
+            <div class="input-group">
+              <label for="recovery-email">E-mail cadastrado</label>
+
+              <input
+                id="recovery-email"
+                type="email"
+                formControlName="emailRecuperacao"
+                placeholder="Digite seu e-mail"
+                autocomplete="email"
+              />
+
+              @if (formEsqueci.get('emailRecuperacao')?.invalid && formEsqueci.get('emailRecuperacao')?.touched) {
+                <small class="field-error">
+                  Informe um e-mail válido.
+                </small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="nova-senha">Nova senha</label>
+
+              <input
+                id="nova-senha"
+                type="password"
+                formControlName="novaSenha"
+                placeholder="Mínimo de 6 caracteres"
+                autocomplete="new-password"
+              />
+
+              @if (formEsqueci.get('novaSenha')?.invalid && formEsqueci.get('novaSenha')?.touched) {
+                <small class="field-error">
+                  A senha precisa ter pelo menos 6 caracteres.
+                </small>
+              }
+            </div>
+
+            <p class="erro">
+              A recuperação de senha ainda não está disponível.
+              Entre em contato com o suporte para alterar sua senha.
+            </p>
+
+            <button type="submit" class="auth-button">
+              Alterar senha
+            </button>
+
+            <button
+              type="button"
+              class="back-button"
+              (click)="voltarParaLogin()"
+            >
+              Voltar para o login
+            </button>
+
+          </div>
+        </form>
+      }
+
+    </div>
+
+    <!-- CADASTRO -->
+    <div class="form-container register-container">
+
+      <form
+        class="auth-form register-form"
+        [formGroup]="formCadastro"
+        (ngSubmit)="onCadastrar()"
+      >
+        <div class="form-content">
+
+          <div class="brand-mini">
+            <span>BIOARA</span>
+          </div>
+
+          <h1>Crie sua conta</h1>
+
+          <p class="form-description">
+            Faça parte de uma beleza mais consciente.
+          </p>
+
+          <div class="register-fields">
+
+            <div class="input-group">
+              <label for="cadastro-nome">Nome completo</label>
+              <input
+                id="cadastro-nome"
+                type="text"
+                formControlName="nome"
+                placeholder="Seu nome"
+                autocomplete="name"
+              />
+              @if (formCadastro.get('nome')?.invalid && formCadastro.get('nome')?.touched) {
+                <small class="field-error">Informe seu nome completo.</small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-email">E-mail</label>
+              <input
+                id="cadastro-email"
+                type="email"
+                formControlName="email"
+                placeholder="seuemail@exemplo.com"
+                autocomplete="email"
+              />
+              @if (formCadastro.get('email')?.invalid && formCadastro.get('email')?.touched) {
+                <small class="field-error">Informe um e-mail válido.</small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-cpf">CPF</label>
+              <input
+                id="cadastro-cpf"
+                type="text"
+                formControlName="cpf"
+                placeholder="Somente números"
+                maxlength="11"
+                inputmode="numeric"
+              />
+              @if (formCadastro.get('cpf')?.invalid && formCadastro.get('cpf')?.touched) {
+                <small class="field-error">Informe os 11 dígitos do CPF.</small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-cep">CEP</label>
+              <input
+                id="cadastro-cep"
+                type="text"
+                formControlName="cep"
+                placeholder="Somente números"
+                maxlength="8"
+                inputmode="numeric"
+              />
+              @if (formCadastro.get('cep')?.invalid && formCadastro.get('cep')?.touched) {
+                <small class="field-error">Informe os 8 dígitos do CEP.</small>
+              }
+            </div>
+
+            <div class="input-group full-width">
+              <label for="cadastro-endereco">Endereço</label>
+              <input
+                id="cadastro-endereco"
+                type="text"
+                formControlName="endereco"
+                placeholder="Rua, número, bairro e cidade"
+                autocomplete="street-address"
+              />
+              @if (formCadastro.get('endereco')?.invalid && formCadastro.get('endereco')?.touched) {
+                <small class="field-error">Informe seu endereço.</small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-senha">Senha</label>
+              <input
+                id="cadastro-senha"
+                type="password"
+                formControlName="senha"
+                placeholder="Mínimo de 6 caracteres"
+                autocomplete="new-password"
+              />
+              @if (formCadastro.get('senha')?.invalid && formCadastro.get('senha')?.touched) {
+                <small class="field-error">A senha deve ter pelo menos 6 caracteres.</small>
+              }
+            </div>
+
+            <div class="input-group">
+              <label for="cadastro-confirmar">Confirmar senha</label>
+              <input
+                id="cadastro-confirmar"
+                type="password"
+                formControlName="confirmarSenha"
+                placeholder="Repita sua senha"
+                autocomplete="new-password"
+              />
+              @if (
+                formCadastro.get('confirmarSenha')?.invalid &&
+                formCadastro.get('confirmarSenha')?.touched
+              ) {
+                <small class="field-error">Confirme sua senha.</small>
+              }
+              @if (
+                formCadastro.get('confirmarSenha')?.touched &&
+                formCadastro.hasError('senhaDiferente')
+              ) {
+                <small class="field-error">As senhas não conferem.</small>
+              }
+            </div>
+
+          </div>
+
+          @if (cadastroErro()) {
+            <p class="message error-message" role="alert">{{ cadastroErro() }}</p>
+          }
+
+          <button type="submit" class="auth-button" [disabled]="cadastroCarregando()">
+            {{ cadastroCarregando() ? 'Criando conta...' : 'Criar minha conta' }}
+          </button>
+
+          <p class="mobile-switch">
+            Já possui uma conta?
+
+            <button
+              type="button"
+              (click)="modoCadastro.set(false)"
+            >
+              Entrar
+            </button>
+          </p>
+
+        </div>
+      </form>
+
+    </div>
+
+    <!-- PAINEL ANIMADO -->
+    <div class="overlay-container">
+      <div class="overlay">
+
+        <div class="overlay-panel overlay-left">
+
+          <div class="overlay-content">
+            <span class="overlay-symbol">✳</span>
+
+            <p class="overlay-overline">
+              SUA BELEZA, SUA ESSÊNCIA
+            </p>
+
+            <h2>Já faz parte da BIOARA?</h2>
+
+            <p>
+              Entre na sua conta e continue descobrindo uma nova forma
+              de cuidar de você e do planeta.
+            </p>
+
+            <button
+              type="button"
+              class="overlay-button"
+              (click)="modoCadastro.set(false)"
+            >
+              Entrar
+            </button>
+          </div>
+
+        </div>
+
+        <div class="overlay-panel overlay-right">
+
+          <div class="overlay-content">
+            <span class="overlay-symbol">✳</span>
+
+            <p class="overlay-overline">
+              BELEZA COM PROPÓSITO
+            </p>
+
+            <h2>Um novo jeito de cuidar.</h2>
+
+            <p>
+              Crie sua conta e venha fazer parte de uma comunidade
+              que acredita em beleza, qualidade e sustentabilidade.
+            </p>
+
+            <button
+              type="button"
+              class="overlay-button"
+              (click)="modoCadastro.set(true)"
+            >
+              Criar conta
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+</main>
