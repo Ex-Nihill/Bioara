@@ -1,32 +1,55 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CarrinhoFacade } from '../../../core/facades/carrinho.facade';
+import { FavoritosService } from '../../../core/services/favoritos.service';
+import { ProdutoLoja } from '../../../core/models/produto-loja';
+import { ProdutosService, Produto as ProdutoApi } from '../../../core/services/produtos.service';
+import { FormatarDinheiroPipe } from '../../../shared/pipe/formatar-dinheiro-pipe';
 
-interface Produto {
-  nome: string;
-  categoria: string;
-  precoOriginal: string;
-  preco: string;
-  imagem: string;
-  avaliacao: number;
-}
+type Produto = ProdutoApi;
 
 @Component({
   selector: 'app-produtos',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, FormatarDinheiroPipe],
   templateUrl: './produtos.html',
   styleUrl: './produtos.css',
 })
-export class Produtos {
+export class Produtos implements OnInit {
   termoBusca = '';
   readonly paginaPromocoes: boolean;
   produtoSelecionado: Produto | null = null;
   mensagemCarrinho = '';
   mostrarTodosProdutos = false;
+  carregandoProdutos = true;
+  erroAoCarregarProdutos = false;
   private carrinhoFacade = inject(CarrinhoFacade);
+  readonly favoritosService = inject(FavoritosService);
   private cdr = inject(ChangeDetectorRef);
   private timeoutConfirmacao?: number;
+  private router = inject(Router);
+
+  private produtosService = inject(ProdutosService);
+ 
+ngOnInit(): void {
+  // Carrega os favoritos do usuário conectado
+  this.favoritosService.carregarFavoritos();
+
+  // Carrega os produtos do banco de dados
+  this.produtosService.listarProdutos().subscribe({
+    next: (produtos) => {
+      this.produtos = produtos.filter((produto) => produto.ativo);
+      this.carregandoProdutos = false;
+      this.cdr.detectChanges();
+    },
+    error: (erro) => {
+      console.error('Erro ao buscar produtos:', erro);
+      this.carregandoProdutos = false;
+      this.erroAoCarregarProdutos = true;
+      this.cdr.detectChanges();
+    },
+  });
+}
 
   constructor(rota: ActivatedRoute) {
     this.paginaPromocoes = rota.snapshot.data['promocoes'] === true;
@@ -39,72 +62,17 @@ export class Produtos {
     },
     {
       nome: 'Shampoo',
-      imagem: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=500&q=80',
+      imagem:
+        'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=500&q=80',
     },
     {
       nome: 'Hidratante',
-      imagem: 'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=500&q=80',
+      imagem:
+        'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=500&q=80',
     },
   ];
 
-  readonly produtos: Produto[] = [
-    {
-      nome: 'Creme Nozes',
-      categoria: 'Cuidados para o corpo',
-      precoOriginal: 'R$ 59,90',
-      preco: 'R$ 36,90',
-      imagem: '/images/cremenozes.png',
-      avaliacao: 1,
-    },
-    {
-      nome: 'Sabonete Banana',
-      categoria: 'Sabonetes naturais',
-      precoOriginal: 'R$ 49,90',
-      preco: 'R$ 27,50',
-      imagem: '/images/sabonetebanana.png',
-      avaliacao: 3,
-    },
-    {
-      nome: 'Condicionador Tangerina',
-      categoria: 'Cabelos',
-      precoOriginal: 'R$ 69,90',
-      preco: 'R$ 49,90',
-      imagem: '/images/tanjerina.png',
-      avaliacao: 3,
-    },
-    {
-      nome: 'Shampoo Herbal',
-      categoria: 'Shampoo',
-      precoOriginal: 'R$ 45,90',
-      preco: 'R$ 32,90',
-      imagem: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=500&q=80',
-      avaliacao: 3,
-    },
-    {
-      nome: 'Shampoo Nutritivo',
-      categoria: 'Shampoo',
-      precoOriginal: 'R$ 52,90',
-      preco: 'R$ 39,90',
-      imagem: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=500&q=80',
-      avaliacao: 3,
-    },
-    {
-      nome: 'Hidratante Corporal',
-      categoria: 'Hidratante',
-      precoOriginal: 'R$ 48,90',
-      preco: 'R$ 35,90',
-      imagem: 'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=500&q=80',
-      avaliacao: 3,
-    },
-    {
-      nome: 'Hidratante Facial',
-      categoria: 'Hidratante',
-      precoOriginal: 'R$ 64,90',
-      preco: 'R$ 49,90',
-      imagem: 'https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=500&q=80',
-      avaliacao: 3,
-    },
-  ];
+ produtos: Produto[] = [];
 
   get produtosFiltrados(): Produto[] {
     const termo = this.termoBusca.trim().toLowerCase();
@@ -120,7 +88,6 @@ export class Produtos {
   get existemMaisProdutos(): boolean {
     return this.produtosFiltrados.length > 3;
   }
-
   alternarProdutos(): void {
     this.mostrarTodosProdutos = !this.mostrarTodosProdutos;
   }
@@ -144,6 +111,26 @@ export class Produtos {
     this.termoBusca = this.termoBusca === nome ? '' : nome;
   }
 
+  produtoParaFavorito(produto: Produto): ProdutoLoja {
+    return {
+      _id: produto._id,
+      nome: produto.nome,
+      categoria: produto.categoria,
+      preco: produto.preco,
+      imagem: produto.imagem,
+      descricao: produto.descricao,
+    };
+  }
+
+  alternarFavorito(produto: Produto, evento?: Event): void {
+    evento?.stopPropagation();
+    this.favoritosService.alternar(this.produtoParaFavorito(produto));
+  }
+
+  estaFavorito(produto: Produto): boolean {
+    return this.favoritosService.estaFavorito(this.produtoParaFavorito(produto));
+  }
+
   abrirDetalhes(produto: Produto): void {
     this.produtoSelecionado = produto;
   }
@@ -151,23 +138,25 @@ export class Produtos {
   fecharDetalhes(): void {
     this.produtoSelecionado = null;
   }
+ adicionarAoCarrinho(produto: Produto): void {
+  const usuarioLogado = localStorage.getItem('usuarioLogado');
 
-  adicionarAoCarrinho(produto: Produto): void {
-    this.carrinhoFacade.adicionarProduto({
-      nome: produto.nome,
-      preco: this.converterPreco(produto.preco),
-    });
-    this.mostrarConfirmacaoCarrinho(produto);
-    this.fecharDetalhes();
+  if (!usuarioLogado) {
+    this.router.navigate(['/login']);
+    return;
   }
 
-  private converterPreco(valorFormatado: string): number {
-    return Number(
-      valorFormatado
-        .replace(/[^\d,.-]/g, '')
-        .replace(/\./g, '')
-        .replace(',', '.'),
-    );
-  }
+  this.carrinhoFacade.adicionarProduto({
+    _id: produto._id,
+    nome: produto.nome,
+    preco: produto.preco,
+    imagem: produto.imagem,
+    categoria: produto.categoria,
+    descricao: produto.descricao,
+    quantidade: 1,
+  });
 
+  this.mostrarConfirmacaoCarrinho(produto);
+  this.fecharDetalhes();
+}
 }

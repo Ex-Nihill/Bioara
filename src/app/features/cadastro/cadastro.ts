@@ -1,21 +1,30 @@
-import { Component, OnInit } from '@angular/core';
-import { FormGroup, ReactiveFormsModule, Validators, FormBuilder } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import {
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  FormBuilder,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { MatAnchor } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
+import { UsuariosService } from '../../core/services/usuarios.service';
+
 
 interface Usuario {
   nome: string;
   email: string;
-  endereco: string;
-  telefone: number;
-  cep: number;
-  cpf: number;
   senha: string;
+  endereco?: string;
+  cep?: string;
+  cpf?: string;
+  telefone?: number | string;
+
 }
 @Component({
   selector: 'app-cadastro',
-  standalone: true,
   imports: [ReactiveFormsModule, MatAnchor, RouterLink, MatButton],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.css',
@@ -26,30 +35,50 @@ export class Cadastro implements OnInit {
     private fb: FormBuilder,
     private router: Router,
   ) {}
+private usuariosService = inject(UsuariosService);
+  validarSenhasIguais(group: AbstractControl): ValidationErrors | null {
+    const senha = group.get('senha')?.value;
+    const confirmarSenha = group.get('confirmarSenha')?.value;
+
+    if (!senha || !confirmarSenha) {
+      return null;
+    }
+
+    return senha === confirmarSenha ? null : { senhaDiferente: true };
+  }
+
   setupForm(): void {
-    this.formulario = this.fb.group({
-      //cadstro de infos pessoais e login
+    this.formulario = this.fb.group(
+      {
+        //cadstro de infos pessoais e login
 
-      nome: ['', [Validators.required, Validators.minLength(6)]],
+        nome: ['', [Validators.required, Validators.minLength(3)]],
 
-      email: ['', [Validators.required, Validators.email]],
+        email: ['', [Validators.required, Validators.email]],
 
-      senha: ['', [Validators.required, Validators.minLength(6)]],
+        senha: ['', [Validators.required, Validators.minLength(6)]],
 
-      confirmarSenha: ['', [Validators.required]],
+        confirmarSenha: ['', [Validators.required]],
 
-      //endereço
+        //endereço
 
-      // telefone: ['', [
-      //   Validators.required
-      // ]],
+        // telefone: ['', [
+        //   Validators.required
+        // ]],
 
-      cpf: ['', [Validators.required]],
+        cpf: ['', [
+  Validators.required,
+  Validators.pattern(/^\d{11}$/)
+]],
 
-      cep: ['', [Validators.required]],
-
-      endereco: ['', [Validators.required]],
-    });
+cep: ['', [
+  Validators.required,
+  Validators.pattern(/^\d{8}$/)
+]],
+        endereco: ['', [Validators.required]],
+      },
+      { validators: this.validarSenhasIguais },
+    );
   }
   ngOnInit(): void {
     this.setupForm();
@@ -62,24 +91,43 @@ export class Cadastro implements OnInit {
   salvarUsuario(lista: Usuario[]): void {
     localStorage.setItem('usuarios', JSON.stringify(lista));
   }
-  onSubmit(): void {
-    console.log(this.formulario);
-
-    if (this.formulario.invalid) return;
-
-    const { nome, email, endereco, senha, telefone, confirmarSenha, cep, cpf } =
-      this.formulario.value;
-    if (senha !== confirmarSenha) {
-      this.formulario.get('confirmarSenha')?.setErrors({ senhaDiferente: true });
-      return;
-    }
-
-    const usuarios = this.getUsuarios();
-    console.log('TESTE1', usuarios);
-
-    usuarios.push({ nome, email, endereco, senha, telefone, cep, cpf });
-    console.log('TESTE2', usuarios);
-    this.salvarUsuario(usuarios);
-    this.router.navigate(['/login']);
+  
+onSubmit(): void {
+  if (this.formulario.invalid) {
+    this.formulario.markAllAsTouched();
+    return;
   }
+
+  const { nome, email, endereco, senha, confirmarSenha, cep, cpf } =
+    this.formulario.value;
+
+  if (senha !== confirmarSenha) {
+    this.formulario.setErrors({ senhaDiferente: true });
+    return;
+  }
+
+  const novoUsuario = {
+    nome,
+    email: email.trim().toLowerCase(),
+    endereco,
+    senha,
+    cep: String(cep),
+    cpf: String(cpf),
+  };
+  console.log('E-mail enviado:', JSON.stringify(email));
+
+  this.usuariosService.cadastrar(novoUsuario).subscribe({
+    next: (usuario) => {
+      console.log('Usuário cadastrado:', usuario);
+
+      this.router.navigate(['/login']);
+    },
+    error: (erro) => {
+  console.error('Status:', erro.status);
+  console.error('Mensagem do backend:', erro.error);
+  console.error('Detalhes:', erro.error?.message);
+},
+  });
+}
+
 }
