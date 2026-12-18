@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/produtos/6b2492d7dfa158e14c2f625d
+method: DELETE
+order: 2000

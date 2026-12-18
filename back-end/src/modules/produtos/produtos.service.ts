@@ -62,4 +62,17 @@ async update(id: string, dadosProduto: UpdateProdutoDto) {
 
     return produto;
   }
+async remover(id: string) {
+  const produto = await this.produtoModel.findByIdAndDelete(id).exec();
+
+  if (!produto) {
+    throw new NotFoundException('Produto não encontrado.');
+  }
+
+  return {
+    mensagem: 'Produto removido com sucesso!',
+    produto,
+  };
+}
+
 }

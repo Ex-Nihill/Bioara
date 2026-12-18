@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:3000/usuarios/{id}/favoritos
+method: GET
+body:
+  type: json
+  content: ""
+order: 6000

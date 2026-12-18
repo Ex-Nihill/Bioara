@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:3000/produtos/ID_DO_PRODUTO
+method: PATCH
+body:
+  type: json
+  content: "\r
+
+    {\r
+
+    \  \"preco\": 34.90,\r
+
+    \  \"estoque\": 15\r
+
+    }\r\n"
+order: 8000

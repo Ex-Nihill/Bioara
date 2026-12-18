@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:3000/usuarios/id_do_usuario
+method: DELETE
+body:
+  type: json
+  content: ""
+order: 9000

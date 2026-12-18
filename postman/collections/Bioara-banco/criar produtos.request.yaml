@@ -1,4 +1,29 @@
 $kind: http-request
-url: ""
-method: GET
+url: http://localhost:3000/produtos
+method: POST
+body:
+  type: json
+  content: "\r
+
+    {\r
+
+    \  \"nome\": \"Sabonete Natural de Lavanda\",\r
+
+    \  \"categoria\": \"Sabonete\",\r
+
+    \  \"precoOriginal\": 29.90,\r
+
+    \  \"preco\": 24.90,\r
+
+    \  \"imagem\": \"https://images.unsplash.com/photo-1600428853876-fb5a850b444f\",\r
+
+    \  \"avaliacao\": 4.8,\r
+
+    \  \"descricao\": \"Sabonete artesanal de lavanda, desenvolvido para limpar suavemente e proporcionar uma sensação de frescor e cuidado à pele.\",\r
+
+    \  \"estoque\": 30,\r
+
+    \  \"ativo\": true\r
+
+    }\r\n"
 order: 4000

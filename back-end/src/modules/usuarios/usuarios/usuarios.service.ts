@@ -152,7 +152,7 @@ console.log('Produto válido:', Types.ObjectId.isValid(produtoId));
       .findByIdAndUpdate(usuarioId, atualizacao, {
         new: true,
       })
-      .populate('favoritos', 'nome imagem preco descricao')
+      .populate('favoritos', '_id nome categoria imagem preco descricao')
       .exec();
 
     return usuarioAtualizado?.favoritos ?? [];
@@ -166,7 +166,7 @@ console.log('Produto válido:', Types.ObjectId.isValid(produtoId));
 
     const usuario = await this.usuarioModel
       .findById(id)
-      .populate('favoritos', 'nome imagem preco descricao')
+      .populate('favoritos', '_id nome categoria imagem preco descricao')
       .exec();
 
     if (!usuario) {
@@ -175,6 +175,21 @@ console.log('Produto válido:', Types.ObjectId.isValid(produtoId));
 
     return usuario.favoritos;
   }
+
+  async remover(id: string) {
+  const usuario = await this.usuarioModel
+    .findByIdAndDelete(id)
+    .exec();
+
+  if (!usuario) {
+    throw new NotFoundException('Usuário não encontrado.');
+  }
+
+  return {
+    mensagem: 'Usuário removido com sucesso!',
+    usuario,
+  };
+}
 
 
 }

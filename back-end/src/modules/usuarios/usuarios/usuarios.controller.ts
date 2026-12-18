@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Post, Param, Patch, Delete} from '@nestjs/common';
 
 import { UsuariosService } from './usuarios.service.js';
 import { CreateUsuariosDto } from './dto/create-usuarios.dto.js';
@@ -43,5 +43,10 @@ alternarFavoritos(
   buscarFavoritos(@Param('id') id: string){
     return this.usuariosService.buscarFavoritos(id);
   } 
+
+  @Delete(':id')
+remover(@Param('id') id: string) {
+  return this.usuariosService.remover(id);
+}
   
 }

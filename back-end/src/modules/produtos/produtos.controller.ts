@@ -6,6 +6,7 @@ import {
   Body,
   Param,
   Patch,
+  Delete,
 } from '@nestjs/common';
 
 import { ProdutosService } from './produtos.service.js';
@@ -39,6 +40,11 @@ update(
   @Body() dadosProduto: UpdateProdutoDto,
 ) {
   return this.produtosService.update(id, dadosProduto);
+}
+
+@Delete(':id')
+remover(@Param('id') id: string) {
+  return this.produtosService.remover(id);
 }
 
 }

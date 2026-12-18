@@ -1,0 +1,4 @@
+$kind: http-request
+url: "http://localhost:3000/pedidos/{id}/status"
+method: PATCH
+order: 5000
